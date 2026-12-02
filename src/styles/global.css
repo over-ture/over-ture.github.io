@@ -266,10 +266,40 @@ code {
   padding-block: clamp(56px, 11vw, 132px) clamp(40px, 6vw, 72px);
 }
 
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(24px, 5vw, 64px);
+}
+
+.hero-photo {
+  width: clamp(160px, 20vw, 220px);
+  aspect-ratio: 496 / 638;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: var(--radius);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+.intro-blocks {
+  display: grid;
+  gap: clamp(32px, 5vw, 52px);
+}
+
+.subhead {
+  margin-bottom: 14px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
 .hero h1 {
   margin-top: 18px;
   max-width: 13em;
-  font-size: clamp(2.1rem, 6.2vw, 4.3rem);
+  font-size: clamp(2rem, 5vw, 3.6rem);
   font-weight: 800;
   line-height: 1.17;
   letter-spacing: -0.04em;
@@ -326,12 +356,13 @@ code {
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: clamp(40px, 7vw, 80px);
+  margin-bottom: clamp(28px, 4vw, 44px);
   border-top: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
 }
 
 .stats .metric {
-  padding: 20px 20px 8px 0;
+  padding: 20px 20px 20px 0;
 }
 
 .stats .metric + .metric {
@@ -932,8 +963,19 @@ code {
     font-size: 16px;
   }
 
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .hero-photo {
+    order: -1;
+    width: 140px;
+  }
+
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-bottom: 0;
   }
 
   .stats .metric,
@@ -1605,5 +1647,81 @@ code {
 
   .md {
     grid-column: auto;
+  }
+}
+
+/* 기술 역량 (점 5개 척도) */
+.skill-levels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(24px, 5vw, 56px);
+  border-top: 1.5px solid var(--ink);
+}
+
+.skill-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.skill-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.skill-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.skill-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.skill-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--rule);
+  background: transparent;
+}
+
+.skill-dot.filled {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.skill-score {
+  min-width: 2.2em;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.skill-max {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.about-skills {
+  display: grid;
+  gap: 32px;
+}
+
+@media (max-width: 640px) {
+  .skill-levels {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

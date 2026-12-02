@@ -37,7 +37,7 @@ const records = (await getCollection('records'))
 
 // 내용이 있는 구역만 번호를 매겨 보여 준다
 const sections = [
-  { id: 'problem', title: '풀려던 문제', show: p.problem.length > 0 },
+  { id: 'problem', title: '해결하려던 문제', show: p.problem.length > 0 },
   { id: 'architecture', title: '구조', show: Boolean(p.architecture) },
   { id: 'builds', title: '핵심 구현', show: p.builds.length > 0 },
   { id: 'cases', title: '문제 해결', show: p.cases.length > 0 },
@@ -81,18 +81,18 @@ const has = (id: string) => sections.some((s) => s.id === id);
         <section class="dsec" id="problem">
           <header>
             <span class="eyebrow">{no('problem')}</span>
-            <h2>풀려던 문제</h2>
+            <h2>해결하려던 문제</h2>
           </header>
           <div class="stack">
             {p.problem.map((t) => <p class="prose">{t}</p>)}
             {p.question && (
               <div class="callout">
-                <b>AI 파트에서 좁힌 질문</b>
+                <b>AI 파트 핵심 과제</b>
                 {p.question}
               </div>
             )}
             <div>
-              <p class="label" style="margin-bottom: 8px;">내 담당 범위</p>
+              <p class="label" style="margin-bottom: 8px;">담당 범위</p>
               <ul class="dashes">
                 {p.scope.map((t) => <li>{t}</li>)}
               </ul>
@@ -133,7 +133,7 @@ const has = (id: string) => sections.some((s) => s.id === id);
                 <h3>{b.title}</h3>
                 <p>{b.what}</p>
                 <p class="why">
-                  <b>왜 이렇게 했나</b>
+                  <b>설계 배경</b>
                   <br />
                   {b.why}
                 </p>
@@ -201,7 +201,7 @@ const has = (id: string) => sections.some((s) => s.id === id);
             )}
             {p.limits.length > 0 && (
               <div class="limits">
-                <b>한계와 검증하지 않은 것</b>
+                <b>한계 및 미검증 항목</b>
                 <ul>
                   {p.limits.map((t) => <li>{t}</li>)}
                 </ul>

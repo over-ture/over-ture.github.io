@@ -46,7 +46,7 @@ const needsLogin = project.links.some((l) => l.access === 'ssafy');
     {
       toc.length > 2 && (
         <aside class="rec-toc">
-          <p class="label">이 문서에서</p>
+          <p class="label">목차</p>
           <ol>
             {toc.map((h) => (
               <li>
@@ -61,7 +61,7 @@ const needsLogin = project.links.some((l) => l.access === 'ssafy');
       {
         needsLogin && (
           <p class="basis">
-            본문의 커밋·파일 링크 가운데 lab.ssafy.com과 Notion 주소는 팀 권한이 있어야 열린다.
+            본문의 커밋·파일 링크 중 lab.ssafy.com과 Notion 주소는 팀 권한이 있어야 열람할 수 있습니다.
           </p>
         )
       }

@@ -1,4 +1,4 @@
-import type { Project } from '../types';
+import type { Project, ProjectSlug } from '../types';
 import { onmaum } from './onmaum';
 import { gordi } from './gordi';
 import { devlink } from './devlink';
@@ -11,3 +11,8 @@ export const projects: Project[] = [onmaum, gordi, devlink, thread].sort(
 
 export const featured = projects.filter((p) => p.featured);
 export const others = projects.filter((p) => !p.featured);
+
+const aiSlugs = new Set<string>(['onmaum', 'gordi', 'devlink']);
+export const aiProjects = projects.filter(
+  (p): p is Project & { slug: ProjectSlug } => aiSlugs.has(p.slug),
+);

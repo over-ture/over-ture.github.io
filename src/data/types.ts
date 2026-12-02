@@ -157,3 +157,10 @@ export interface MetersChart {
 }
 
 export type Chart = DumbbellChart | BarsChart | SegmentsChart | MetersChart;
+
+/** 기술별 숙련도 (점 5개 척도) */
+export interface SkillLevel {
+  name: string;
+  level: 1 | 2 | 3 | 4 | 5;
+  max?: number;
+}

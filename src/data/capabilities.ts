@@ -5,12 +5,12 @@ export const capabilities: Capability[] = [
   {
     key: 'A',
     name: '평가 설계',
-    summary: '개선을 말하기 전에 재는 방법부터 만든다.',
+    summary: '개선 효과를 확인하기 전에 측정 기준과 평가 도구를 먼저 만듭니다.',
     evidence: {
       onmaum: [
         '1:1 매칭 재채점으로 "96%" 보고를 71%로 정정',
-        '잠긴 test 20가구를 한 번만 평가',
-        '54개 모델에 같은 참조선 적용',
+        '잠긴 test 20가구를 1회만 평가',
+        '54개 모델에 동일 참조선 적용',
       ],
       gordi: [
         '블라인드 평가 도구, 7개 모델 2단계 933표',
@@ -26,7 +26,7 @@ export const capabilities: Capability[] = [
   {
     key: 'B',
     name: '데이터·정답 품질',
-    summary: '모델보다 먼저 데이터와 정답을 의심한다.',
+    summary: '모델 구조를 바꾸기 전에 데이터와 정답 라벨의 품질을 먼저 점검합니다.',
     evidence: {
       onmaum: [
         '원천 521GB를 1Hz 캐시 1,176채널로 변환',
@@ -38,14 +38,14 @@ export const capabilities: Capability[] = [
         '입력 해시 캐시로 재발행 시 임베딩 API 호출 0회',
       ],
       devlink: [
-        '벤치마크 사례는 다른 회사 모델의 독립 판정과 일치한 것만 채점에 사용',
+        '다른 회사 모델의 독립 판정과 일치한 사례만 벤치마크 채점에 사용',
       ],
     },
   },
   {
     key: 'C',
     name: '모델 학습·비교',
-    summary: '같은 조건에서 비교해야 순위가 의미를 가진다.',
+    summary: '동일한 입력과 기준선 위에서 모델 성능을 비교합니다.',
     evidence: {
       onmaum: [
         '약 490 run (TCN · GRU · LSTM · Transformer)',
@@ -64,7 +64,7 @@ export const capabilities: Capability[] = [
   {
     key: 'D',
     name: 'AI 서비스화',
-    summary: '모델 출력을 서비스 계약과 장애 대응까지 연결한다.',
+    summary: '모델 출력을 서비스 인터페이스와 장애 대응 흐름까지 연결합니다.',
     evidence: {
       onmaum: [
         '"AI는 점수, 디코더가 상태" 계약',
@@ -85,7 +85,7 @@ export const capabilities: Capability[] = [
   {
     key: 'E',
     name: 'LLM·Agent 엔지니어링',
-    summary: '모델을 언제 부르고 언제 부르지 않을지 설계한다.',
+    summary: '품질과 지연 시간을 따져 모델 호출 시점과 역할을 설계합니다.',
     evidence: {
       onmaum: [
         '지시 패키지로 AI 코딩 에이전트에 구현·실행 위임',
@@ -105,7 +105,7 @@ export const capabilities: Capability[] = [
   {
     key: 'F',
     name: '리드·협업',
-    summary: '팀에서 AI 파트를 책임지고 설명한다.',
+    summary: '팀 내 AI 파트를 맡아 기획부터 검증 결과 공유까지 책임집니다.',
     evidence: {
       onmaum: ['AI팀장 (AI 파트 단독)', '팀원 Gold 데이터와 966쌍 전수 대조'],
       gordi: ['7인 팀의 유일한 AI 담당', '기능명세와 WBS 초안 작성'],

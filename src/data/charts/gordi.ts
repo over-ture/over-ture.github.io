@@ -7,7 +7,7 @@ import type { BarsChart, DumbbellChart, SegmentsChart } from '../types';
 export const tpoChart: DumbbellChart = {
   kind: 'dumbbell',
   title: '상황(TPO) 쿼리별 적합률, 카탈로그 확장 전후',
-  note: '24개 쿼리 × 추천 10건을 팀원이 FIT / UNFIT로 판정. 20개는 올랐고 4개는 내렸다. 가로축은 0.4에서 시작한다.',
+  note: '24개 쿼리 × 추천 10건을 팀원이 FIT / UNFIT로 판정했습니다. 20개는 올랐고 4개는 내렸으며, 가로축은 0.4에서 시작합니다.',
   beforeLabel: '이전 (1,991건, 6명)',
   afterLabel: '이후 (15,192건, 7명)',
   min: 0.4,
@@ -47,7 +47,7 @@ export const tpoChart: DumbbellChart = {
 export const modelEvalChart: BarsChart = {
   kind: 'bars',
   title: '가상 피팅 이미지 모델 블라인드 평가 (종합점수)',
-  note: '같은 아바타·의상 입력으로 생성한 결과를 모델명을 가린 채 비교했다. 2차에는 동적 핏, 상·하의 조합, 착용컷 인물 오염 조건을 더했다. 팀원 7명의 내부 평가다.',
+  note: '같은 아바타·의상 입력으로 생성한 결과를 모델명을 가린 채 비교했습니다. 2차에는 동적 핏, 상·하의 조합, 착용컷 인물 오염 조건을 더했으며 팀원 7명이 참여한 내부 평가입니다.',
   max: 100,
   unit: '점',
   panels: [
@@ -83,7 +83,7 @@ export const modelEvalChart: BarsChart = {
 export const vlmVotesChart: SegmentsChart = {
   kind: 'segments',
   title: 'VLM 재정렬 ON / OFF 블라인드 선호',
-  note: '6명 × 12개 쿼리 = 72표. 무승부를 뺀 ON 선호율은 35 / 54 = 64.8%다.',
+  note: '6명 × 12개 쿼리 = 72표입니다. 무승부를 뺀 ON 선호율은 35 / 54 = 64.8%입니다.',
   unit: '표',
   parts: [
     { label: 'VLM ON 선호', value: 35, tone: 'a' },

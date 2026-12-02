@@ -1,0 +1,32 @@
+---
+import type { SkillLevel } from '../data/types';
+
+interface Props {
+  items: SkillLevel[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="skill-levels">
+  {
+    items.map((item) => {
+      const max = item.max ?? 5;
+      return (
+        <li class="skill-item">
+          <span class="skill-name">{item.name}</span>
+          <span class="skill-rating">
+            <span class="skill-dots" aria-hidden="true">
+              {Array.from({ length: max }, (_, i) => (
+                <span class:list={['skill-dot', { filled: i < item.level }]} />
+              ))}
+            </span>
+            <span class="skill-score">
+              {item.level}<span class="skill-max">/{max}</span>
+            </span>
+          </span>
+        </li>
+      );
+    })
+  }
+</ul>

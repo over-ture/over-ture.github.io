@@ -1,4 +1,4 @@
-import type { Metric } from './types';
+import type { Metric, SkillLevel } from './types';
 
 /**
  * 프로필과 홈 화면 문안.
@@ -8,6 +8,7 @@ export const profile = {
   name: '임효민',
   role: 'AI Engineer',
   updated: '2026.12',
+  photo: '/images/profile.jpg',
 
   slogan: '모델을 바꾸기 전에 평가 기준부터 만드는 AI 엔지니어',
   /** slogan 안에서 강조할 구절 (그대로 포함되어 있어야 한다) */
@@ -38,7 +39,6 @@ export const profile = {
 
   /** 아직 받지 못한 정보. 개발 서버에서만 보인다 */
   todo: [
-    '사진',
     '수상·자격증',
     '지원 직무에 맞춘 슬로건 확정 (후보 3개는 뼈대 문서 참고)',
   ],
@@ -71,29 +71,39 @@ export const heroStats: Metric[] = [
 /** 일하는 방식 */
 export const principles = [
   {
-    title: '평가 먼저',
-    body: '개선을 말하기 전에 재는 방법부터 만든다.',
+    title: '측정 기준 우선',
+    body: '개선 작업을 시작하기 전에 측정할 기준과 평가 도구를 먼저 만듭니다.',
     evidence:
-      '고르디의 평가 도구는 모델 선정에서 끝나지 않고 카탈로그 부족과 불필요한 VLM 호출을 찾는 기준이 됐다.',
+      '고르디에서 만든 평가 도구는 모델 선정뿐 아니라 카탈로그 부족과 불필요한 VLM 호출을 찾아내는 기준이 되었습니다.',
   },
   {
-    title: '수치에는 분모',
-    body: '모든 수치에 분모, 집단, 측정 조건을 함께 적는다.',
+    title: '수치와 조건을 함께 기록',
+    body: '모든 성능 수치에 분모, 평가 집단, 측정 조건을 함께 남깁니다.',
     evidence:
-      'On:마음에서 "96%" 보고를 직접 71%로 정정한 뒤 만든 규칙이다.',
+      'On:마음에서 "96%"로 보고했던 결과를 71%로 정정한 이후 세운 원칙입니다.',
   },
   {
-    title: '한계도 같은 무게로',
-    body: '안 된 결과를 빼지 않고 같은 기준의 숫자로 남긴다.',
+    title: '한계도 투명하게 공유',
+    body: '잘 나오지 않은 결과도 숨기지 않고 같은 기준의 수치로 함께 기록합니다.',
     evidence:
-      '처음 보는 집 재현율 0.332, 같은 참조선에서 청소기 0/9를 그대로 보고했다.',
+      '처음 보는 집 재현율 0.332와 동일 기준선에서의 청소기 0/9 결과를 그대로 보고했습니다.',
   },
   {
-    title: 'AI 도구는 교차 검토',
-    body: 'AI에게 구현을 맡기고, 다른 모델에게 독립 검증을 받는다.',
+    title: 'AI 도구 교차 검증',
+    body: 'AI 코딩 도구로 구현 속도를 높이되, 다른 모델이나 독립 기준으로 결과를 다시 확인합니다.',
     evidence:
-      'On:마음은 외부 LLM이 원자료로 다시 계산했고, DevLink는 커밋 전에 다른 모델로 검토했다.',
+      'On:마음에서는 외부 모델이 원자료로 수치를 재계산했고, DevLink에서는 커밋 전에 다른 모델로 코드를 검토했습니다.',
   },
+];
+
+/** 기술 역량 (점 5개 척도) */
+export const skillLevels: SkillLevel[] = [
+  { name: 'Python', level: 4 },
+  { name: 'JS', level: 3 },
+  { name: 'Django', level: 3 },
+  { name: 'FastAPI', level: 3 },
+  { name: 'MySQL', level: 3 },
+  { name: 'RAG', level: 3 },
 ];
 
 /** About 화면의 기술 묶음. 무엇을 할 수 있는지를 프로젝트 근거로 적는다 */
@@ -101,26 +111,26 @@ export const skills = [
   {
     group: '모델 학습·평가',
     items: ['Python', 'PyTorch', 'NumPy'],
-    can: 'TCN·GRU·LSTM·Transformer 시계열 분류 모델을 H200(BF16)에서 학습하고, 가구 단위 분할과 잠긴 test로 평가한다. 추론 경로를 GPU로 옮겨 4.11배 빠르게 만들었다.',
+    can: 'TCN·GRU·LSTM·Transformer 시계열 분류 모델을 H200(BF16)에서 학습하고, 가구 단위 분할과 잠긴 test 세트로 평가합니다. 추론 경로를 GPU로 옮겨 속도를 4.11배 개선했습니다.',
   },
   {
     group: 'LLM·멀티모달 응용',
     items: ['멀티모달 임베딩', 'VLM', 'OpenRouter', 'vLLM'],
-    can: '임베딩 검색과 VLM 재정렬을 결합한 추천, 이미지 생성 프롬프트 설계, 모델 호출 경로 통일과 셀프 호스팅을 구현한다.',
+    can: '임베딩 검색과 VLM 재정렬을 결합한 추천, 이미지 생성 프롬프트 설계, 모델 호출 경로 통일과 셀프 호스팅을 구현했습니다.',
   },
   {
     group: 'AI Agent 도구',
     items: ['MCP', 'TypeScript', 'zod'],
-    can: 'MCP 서버 도구 16종을 설계·구현하고 Codex와 Claude Code에서 실제 왕복을 검증했다.',
+    can: 'MCP 서버 도구 16종을 설계·구현하고 Codex와 Claude Code에서 실제 왕복 동작을 검증했습니다.',
   },
   {
     group: '서비스 연동',
     items: ['FastAPI', 'Spring Boot', 'Django REST', 'Kafka', 'MQTT', 'PostgreSQL', 'MySQL'],
-    can: '추천·가상 피팅 API를 만들고, Kafka 기반 분석 서비스에 실제 모델 추론 경로를 붙였다. 외부 모델 장애에 대비한 대체 경로와 deadline을 둔다.',
+    can: '추천·가상 피팅 API를 구축하고 Kafka 기반 분석 서비스에 실제 모델 추론 경로를 연결했습니다. 외부 모델 장애에 대비한 대체 경로와 timeout deadline을 함께 구성합니다.',
   },
   {
     group: '품질·배포',
     items: ['Docker', 'GitHub Actions', 'Playwright', 'Rust'],
-    can: 'Windows·macOS·Linux CI와 릴리스 패키징, 세 저장소를 함께 띄우는 E2E를 구축했다. Rust 로컬 브로커를 팀원과 함께 작성했다.',
+    can: 'Windows·macOS·Linux CI와 릴리스 패키징, 세 저장소를 함께 실행하는 E2E 테스트를 구축했습니다. Rust 로컬 브로커를 팀원과 함께 구현했습니다.',
   },
 ];

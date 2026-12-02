@@ -1,7 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import SkillLevels from '../components/SkillLevels.astro';
 import Todo from '../components/Todo.astro';
-import { profile, skills } from '../data/profile';
+import { url } from '../lib/url';
+import { profile, skillLevels, skills } from '../data/profile';
 
 const { github, email, resume } = profile.links;
 const history = [
@@ -13,19 +15,34 @@ const history = [
 
 <Base title="About">
   <header class="phead wrap">
-    <p class="eyebrow">About</p>
-    <h1>{profile.name}</h1>
-    <p class="tagline">{profile.slogan}</p>
-    <p class="summary">{profile.intro}</p>
-    {
-      (github || email || resume) && (
-        <div class="hero-links">
-          {github && <a class="btn" href={github}>GitHub</a>}
-          {email && <a class="btn" href={'mailto:' + email}>{email}</a>}
-          {resume && <a class="btn" href={resume}>이력서</a>}
-        </div>
-      )
-    }
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">About</p>
+        <h1>{profile.name}</h1>
+        <p class="tagline">{profile.slogan}</p>
+        <p class="summary">{profile.intro}</p>
+        {
+          (github || email || resume) && (
+            <div class="hero-links">
+              {github && <a class="btn" href={github}>GitHub</a>}
+              {email && <a class="btn" href={'mailto:' + email}>{email}</a>}
+              {resume && <a class="btn" href={resume}>이력서</a>}
+            </div>
+          )
+        }
+      </div>
+      {
+        profile.photo && (
+          <img
+            class="hero-photo"
+            src={url(profile.photo)}
+            alt={`${profile.name} 프로필 사진`}
+            width="496"
+            height="638"
+          />
+        )
+      }
+    </div>
   </header>
 
   <div class="wrap">
@@ -34,21 +51,24 @@ const history = [
         <span class="eyebrow">01</span>
         <h2>기술</h2>
       </header>
-      <ul class="rows">
-        {
-          skills.map((s) => (
-            <li>
-              <h3>{s.group}</h3>
-              <div>
-                <p>{s.can}</p>
-                <ul class="tags">
-                  {s.items.map((t) => <li>{t}</li>)}
-                </ul>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
+      <div class="about-skills">
+        <SkillLevels items={skillLevels} />
+        <ul class="rows">
+          {
+            skills.map((s) => (
+              <li>
+                <h3>{s.group}</h3>
+                <div>
+                  <p>{s.can}</p>
+                  <ul class="tags">
+                    {s.items.map((t) => <li>{t}</li>)}
+                  </ul>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </section>
 
     {

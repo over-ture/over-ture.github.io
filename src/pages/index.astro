@@ -1,11 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import Metric from '../components/Metric.astro';
+import SkillLevels from '../components/SkillLevels.astro';
 import Todo from '../components/Todo.astro';
 import { url } from '../lib/url';
-import { profile, heroStats, principles } from '../data/profile';
+import { profile, heroStats, principles, skillLevels } from '../data/profile';
 import { capabilities } from '../data/capabilities';
-import { featured, others } from '../data/projects';
+import { aiProjects, featured, others } from '../data/projects';
 import type { ProjectSlug } from '../data/types';
 
 const { slogan, sloganHighlight, links } = profile;
@@ -13,67 +14,71 @@ const at = sloganHighlight ? slogan.indexOf(sloganHighlight) : -1;
 const head = at >= 0 ? slogan.slice(0, at) : slogan;
 const tail = at >= 0 ? slogan.slice(at + sloganHighlight.length) : '';
 const pad = (n: number) => String(n).padStart(2, '0');
+const history = [
+  { title: '학력 · 교육', items: profile.education },
+  { title: '수상', items: profile.awards },
+  { title: '자격', items: profile.certificates },
+].filter((group) => group.items.length > 0);
 ---
 
 <Base>
   <section class="hero wrap">
-    <p class="eyebrow">Portfolio · {profile.updated}</p>
-    <h1>{head}{at >= 0 && <mark>{sloganHighlight}</mark>}{tail}</h1>
-    <p class="lead">{profile.intro}</p>
-    <div class="hero-links">
-      <a class="btn primary" href="#projects">프로젝트 보기</a>
-      {links.github && <a class="btn" href={links.github}>GitHub</a>}
-      {links.email && <a class="btn" href={'mailto:' + links.email}>이메일</a>}
-      {links.resume && <a class="btn" href={links.resume}>이력서</a>}
-    </div>
-    <div class="stats">
-      {heroStats.map((m) => <Metric {...m} />)}
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">{profile.name} · {profile.role} · {profile.updated}</p>
+        <h1>{head}{at >= 0 && <mark>{sloganHighlight}</mark>}{tail}</h1>
+        <p class="lead">{profile.intro}</p>
+        <div class="hero-links">
+          <a class="btn primary" href="#projects">프로젝트 보기</a>
+          {links.github && <a class="btn" href={links.github}>GitHub</a>}
+          {links.email && <a class="btn" href={'mailto:' + links.email}>이메일</a>}
+          {links.resume && <a class="btn" href={links.resume}>이력서</a>}
+        </div>
+      </div>
+      {
+        profile.photo && (
+          <img
+            class="hero-photo"
+            src={url(profile.photo)}
+            alt={`${profile.name} 프로필 사진`}
+            width="496"
+            height="638"
+          />
+        )
+      }
     </div>
   </section>
 
-  <section class="section" id="capabilities">
+  <section class="section" id="about">
     <div class="wrap">
       <header class="section-head">
-        <p class="eyebrow">01 · Capabilities</p>
-        <h2>AI 역량 지도</h2>
-        <p>역량마다 어느 프로젝트에서 무엇으로 확인했는지 적었다. 프로젝트 이름을 누르면 상세로 이동한다.</p>
+        <p class="eyebrow">01 · About</p>
+        <h2>내 소개</h2>
       </header>
-      <table class="cap">
-        <thead>
-          <tr>
-            <th scope="col"><span class="sr">역량</span></th>
-            {
-              featured.map((p) => (
-                <th scope="col">
-                  <a href={url('/projects/' + p.slug + '/')}>{p.title}</a>
-                </th>
-              ))
-            }
-          </tr>
-        </thead>
-        <tbody>
-          {
-            capabilities.map((c) => (
-              <tr>
-                <th scope="row">
-                  <span class="cap-key">{c.key}</span>
-                  <span class="cap-name">{c.name}</span>
-                  <span class="cap-sum">{c.summary}</span>
-                </th>
-                {featured.map((p) => (
-                  <td data-label={p.title}>
-                    <ul>
-                      {(c.evidence[p.slug as ProjectSlug] ?? []).map((e) => (
-                        <li>{e}</li>
-                      ))}
-                    </ul>
-                  </td>
+      <div class="intro-blocks">
+        {
+          history.map((group) => (
+            <div>
+              <h3 class="subhead">{group.title}</h3>
+              <ul class="rows">
+                {group.items.map((item) => (
+                  <li>
+                    <span class="label">{item.period}</span>
+                    <div>
+                      <h3>{item.title}</h3>
+                      {item.note && <p>{item.note}</p>}
+                    </div>
+                  </li>
                 ))}
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+              </ul>
+            </div>
+          ))
+        }
+        <div id="skills">
+          <h3 class="subhead">기술 역량</h3>
+          <SkillLevels items={skillLevels} />
+        </div>
+      </div>
     </div>
   </section>
 
@@ -82,8 +87,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <header class="section-head">
         <p class="eyebrow">02 · Projects</p>
         <h2>프로젝트</h2>
-        <p>수치 아래 작은 글씨는 분모와 측정 조건이다.</p>
+        <p>수치 아래의 작은 글씨는 분모와 측정 조건입니다.</p>
       </header>
+      <div class="stats">
+        {heroStats.map((m) => <Metric {...m} />)}
+      </div>
       <div class="pcards">
         {
           featured.map((p, i) => (
@@ -130,10 +138,56 @@ const pad = (n: number) => String(n).padStart(2, '0');
     </div>
   </section>
 
+  <section class="section" id="capabilities">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">03 · Capabilities</p>
+        <h2>AI 역량 지도</h2>
+        <p>각 역량을 어떤 프로젝트에서 어떻게 검증했는지 정리했습니다. 프로젝트 이름을 누르면 상세 내용으로 이동합니다.</p>
+      </header>
+      <table class="cap">
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr">역량</span></th>
+            {
+              aiProjects.map((p) => (
+                <th scope="col">
+                  <a href={url('/projects/' + p.slug + '/')}>{p.title}</a>
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            capabilities.map((c) => (
+              <tr>
+                <th scope="row">
+                  <span class="cap-key">{c.key}</span>
+                  <span class="cap-name">{c.name}</span>
+                  <span class="cap-sum">{c.summary}</span>
+                </th>
+                {aiProjects.map((p) => (
+                  <td data-label={p.title}>
+                    <ul>
+                      {(c.evidence[p.slug as ProjectSlug] ?? []).map((e) => (
+                        <li>{e}</li>
+                      ))}
+                    </ul>
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="section" id="principles">
     <div class="wrap">
       <header class="section-head">
-        <p class="eyebrow">03 · How I work</p>
+        <p class="eyebrow">04 · How I work</p>
         <h2>일하는 방식</h2>
       </header>
       <ol class="principles">
