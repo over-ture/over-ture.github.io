@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # Claude Code 로컬 설정
 .claude/
+
+# 에이전트 스킬 로컬 설정
+.agents/
+skills-lock.json

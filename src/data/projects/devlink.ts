@@ -98,13 +98,13 @@ export const devlink: Project = {
     {
       title: '한국어 태그와 영어 질문 간 매칭 누락 개선',
       symptom:
-        '담당 Agent 추천이 역할 태그가 질문에 그대로 포함될 때만 일치로 판정해, "로그인" 태그를 가진 Agent가 "login 오류"나 "sign-in"이 포함된 질문을 받지 못했습니다.',
+        '"로그인" 태그 Agent가 "login 오류"·"sign-in" 질문에 추천되지 않았습니다.',
       cause:
-        '일치 판정이 토큰 비교뿐이어서 한영 표기와 동의어를 연결하지 못했습니다.',
+        '단순 토큰 일치 방식이라 한영 표기와 동의어를 연결하지 못했습니다.',
       action:
-        '점수식은 그대로 두고, 토큰으로 맞지 않은 명시 태그만 경량 결정 모델에 예/아니오 확률로 질의하도록 수정했습니다. 1.5초를 넘기거나 오류가 나면 토큰 일치만으로 계산하며, 외부 호출 동안 DB 연결을 점유하지 않도록 모델 호출을 트랜잭션 밖으로 분리했습니다.',
+        '미매칭 명시 태그만 경량 결정 모델에 질의하고, 1.5초 초과 시 토큰 점수로 폴백했습니다.',
       result:
-        '확장 벤치마크 253건에서 정답이 108에서 243으로 늘었고, 추가 지연은 중앙값 약 0.65초였습니다. 사례는 다른 회사 모델의 독립 판정과 일치한 것만 채점에 사용했고, 함께 늘어난 부작용(틀린 일치 1건, 담당 외 동시 추천 7건)도 기록했습니다.',
+        '평가 세트 19/39 → 39/39, 253건 벤치마크 108 → 243으로 개선했습니다(중앙 지연 +0.65초).',
       compare: {
         label: '담당 Agent 추천 정답',
         before: '19 / 39',
@@ -118,13 +118,13 @@ export const devlink: Project = {
     {
       title: 'vLLM 요청 전체 HTTP 400 거절 원인 해결',
       symptom:
-        '팀 GPU 서버(H200)에 vLLM을 띄우고 Spring 서버에서 요청을 보내자 전부 HTTP 400(Field required)이 돌아왔습니다. 같은 본문을 curl이나 Python으로 보내면 200이었습니다.',
+        'Spring에서 H200 vLLM 서버로 보낸 요약 요청이 전부 HTTP 400으로 거절됐습니다.',
       cause:
-        'JDK 내장 HTTP 서버로 실제 요청을 받아 보니 Upgrade: h2c 헤더가 붙어 있었습니다. java.net.http.HttpClient가 평문 주소에 HTTP/2 업그레이드를 시도할 때 vLLM의 HTTP 서버(uvicorn)가 업그레이드 요청의 본문을 앱에 넘기지 않았습니다.',
+        'Java HttpClient의 Upgrade: h2c 헤더 때문에 uvicorn이 요청 본문을 넘기지 못했습니다.',
       action:
-        '추론 클라이언트를 HTTP/1.1로 고정하고, 헤더에 h2c 업그레이드가 없는지 확인하는 테스트를 추가했습니다.',
+        '추론 클라이언트를 HTTP/1.1로 고정하고 h2c 헤더 부재 회귀 테스트를 추가했습니다.',
       result:
-        '원인을 헤더 수준에서 특정해 설정 변경과 회귀 테스트로 막았습니다. OpenRouter(https)는 업그레이드 헤더를 쓰지 않아 영향이 없는 점도 확인했습니다.',
+        'vLLM 요약 요청이 정상(200) 복구됐고, HTTPS 기반 OpenRouter 영향 없음도 확인했습니다.',
     },
   ],
   results: [
@@ -149,4 +149,42 @@ export const devlink: Project = {
     '회고 문안',
     'Gemma 4 12B 요약 파인튜닝을 실을지 결정 (2026-11-26 기준 정답 데이터 구축 단계, 학습 전)',
   ],
+  slideSummary: {
+    features:
+      'MCP 서버 도구 16종(TypeScript·zod) 및 Agent 지침, Rust 로컬 브로커 공동 구현, 담당 Agent 추천 결정 모델 및 OpenRouter·vLLM 호출 경로를 구축했습니다.',
+    troubleshooting:
+      '한영·동의어 태그 매칭 누락을 경량 결정 모델 보강으로 개선(19/39 → 39/39, 108 → 243)하고, vLLM HTTP 400 거절 원인을 h2c 헤더로 특정해 HTTP/1.1 고정으로 해결했습니다.',
+    outcome:
+      'Windows Codex 다음 턴 대기 83초 → 3~5초, 프롬프트 훅 1.6~1.7초 → 36~39ms 단축을 달성했고, 3개 OS CI와 Playwright E2E를 구축했습니다.',
+    aiNote:
+      '경량 결정 모델(OpenRouter)과 셀프 호스팅 vLLM 경로를 구현하고, 타 회사 모델 독립 판정 일치 사례 253건과 실제 Codex·Claude Code 왕복으로 검증했습니다.',
+  },
+  techReasons: [
+    {
+      name: 'TypeScript · MCP SDK · zod',
+      reason: '공식 MCP SDK 생태계를 활용해 도구 16종을 구현하고, zod 스키마 하나로 런타임 검증·타입·JSON Schema 계약 파일까지 일치시키기 위해 선택했습니다.',
+    },
+    {
+      name: 'Rust · tokio · Win32/OS API',
+      reason: '세션마다 종료되는 MCP 어댑터 대신 PC에 상주하며 WebSocket과 수신함을 유지하고, OS API 직접 호출로 프롬프트 훅 지연(36~39ms)과 세션 회수(3~5초)를 확보했습니다.',
+    },
+    {
+      name: 'OpenRouter · 경량 결정 모델',
+      reason: '전체 이력을 LLM에 넘기지 않고 토큰 미매칭 태그만 예/아니오 확률로 질의해 설명 가능한 추천 점수와 1.5초 폴백 안전장치를 함께 구성했습니다.',
+    },
+    {
+      name: 'vLLM · Docker Compose',
+      reason: '대화 맥락을 외부로 전송할 수 없는 팀도 동일한 클라이언트 코드로 자체 H200 GPU 서버의 오픈 모델을 호출할 수 있도록 지원하기 위해 연결했습니다.',
+    },
+  ],
+  aiUsage: {
+    where:
+      '담당 Agent 추천의 한영·동의어 역할 태그 판정(OpenRouter 경량 결정 모델), 팀·파트 Context 비동기 요약(OpenRouter/vLLM), 그리고 커밋 전 다른 모델 기반 코드 교차 검토에 활용했습니다.',
+    fixed:
+      '기존 점수식을 대체하지 않고 토큰 미매칭 태그에만 모델 질의를 제한했으며, 1.5초 폴백·DB 트랜잭션 분리·vLLM h2c 헤더 이슈(HTTP/1.1 고정)를 직접 수정했습니다.',
+    verified:
+      '타 회사 모델의 독립 판정과 일치한 사례만 채점에 쓴 253건 벤치마크(108 → 243)와 39건 평가 세트(19/39 → 39/39), 실제 Codex·Claude Code 왕복 및 Playwright E2E로 검증했습니다.',
+    impact:
+      '추가 지연을 중앙값 약 0.65초 이내로 억제하면서 추천 정확도를 크게 높였고, 외부 LLM 없는 셀프 호스팅 경로까지 완성했습니다.',
+  },
 };

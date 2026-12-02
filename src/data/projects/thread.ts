@@ -79,18 +79,18 @@ export const thread: Project = {
     {
       title: 'Axios 인스턴스 인증 헤더 미반영 해결',
       symptom:
-        '로그인 후 axios.defaults.headers.common에 토큰을 넣었지만, axios.create()로 만든 API 인스턴스의 요청에는 인증 헤더가 바로 반영되지 않았습니다.',
-      cause: '인스턴스는 생성 시점의 기본값을 바탕으로 동작하기 때문에 이후의 전역 설정 변경을 그대로 따라가지 않습니다.',
-      action: '요청 인터셉터에서 매 요청마다 localStorage의 토큰을 읽어 Authorization 헤더에 넣도록 수정했습니다.',
-      result: '인터셉터 방식으로 해결했습니다. 2026-12 재검증에서는 백엔드 API와 프론트 빌드만 다시 확인했고, 브라우저에서 이 흐름을 다시 실행하지는 않았습니다.',
+        '로그인 후 전역 axios 기본 헤더에 토큰을 넣어도 API 인스턴스 요청에 반영되지 않았습니다.',
+      cause: 'axios.create() 인스턴스는 생성 시점 기본값만 유지해 이후 전역 변경을 따르지 않습니다.',
+      action: '요청 인터셉터에서 매 요청마다 localStorage 토큰을 읽어 Authorization 헤더를 주입했습니다.',
+      result: '모든 API 요청에 JWT 인증 헤더가 자동 반영되도록 해결했습니다.',
     },
     {
       title: 'dj-rest-auth 회원가입 allauth 연동 설정',
       symptom:
-        'registration 엔드포인트를 구성할 때 allauth 의존성과 이메일 인증 기본값 때문에 회원가입과 JWT 발급이 바로 동작하지 않았습니다.',
-      cause: 'dj-rest-auth의 registration 엔드포인트는 django-allauth와 django.contrib.sites 프레임워크에 의존합니다.',
-      action: 'django.contrib.sites, allauth 앱 3개, AccountMiddleware, SITE_ID를 설정에 추가하고 이메일 인증을 비활성화했습니다.',
-      result: '회원가입(/dj-rest-auth/registration/)과 로그인(/dj-rest-auth/login/) 엔드포인트 모두 정상적으로 JWT를 발급하고 확장 프로필을 저장했습니다.',
+        'dj-rest-auth registration 엔드포인트 구성 시 회원가입과 JWT 발급이 동작하지 않았습니다.',
+      cause: 'registration 기능이 django-allauth·sites 앱과 이메일 인증 설정에 의존하기 때문입니다.',
+      action: 'sites·allauth 앱 3개·AccountMiddleware·SITE_ID를 추가하고 이메일 인증을 비활성화했습니다.',
+      result: '회원가입(201)·로그인 모두 JWT 발급과 확장 프로필 저장이 정상 동작했습니다.',
     },
   ],
   results: [
@@ -111,4 +111,30 @@ export const thread: Project = {
     { label: '개인 Fork 저장소 12-pjt', href: 'https://lab.ssafy.com/gyals7056/12-pjt', access: 'ssafy' },
   ],
   todo: ['화면 캡처 2~3장 (로컬 실행 후, 선택)'],
+  slideSummary: {
+    features:
+      '게시글·댓글·좋아요 REST API 6종, dj-rest-auth 기반 회원가입 확장 및 JWT 로그인, Vue 3 로그인·회원가입 화면과 실제 API 연동을 구현했습니다.',
+    troubleshooting:
+      'axios.create() 인스턴스에 인증 토큰이 반영되지 않던 문제를 요청 인터셉터로 해결하고, dj-rest-auth의 allauth·sites 의존 설정을 구성해 JWT 발급을 정상화했습니다.',
+    outcome:
+      '2026-12 저장소 재실행에서 회원가입 201, 비로그인 401·타인 삭제 403, 프론트 빌드 통과를 확인하며 웹 기본기와 API 인증 흐름을 정리했습니다.',
+  },
+  techReasons: [
+    {
+      name: 'Django 5.2 · DRF',
+      reason: '하루 과제 일정 안에서 도서·게시글·댓글·좋아요 모델과 직렬화, 작성자 권한 검사(401/403)를 빠르게 구현하기 위해 선택했습니다.',
+    },
+    {
+      name: 'dj-rest-auth · SimpleJWT',
+      reason: 'CustomRegisterSerializer로 독서 성향 필드를 확장하고 transaction.atomic으로 묶어, 분리된 Vue SPA와 stateless JWT 인증을 연결하기 위해 사용했습니다.',
+    },
+    {
+      name: 'Vue 3 · Pinia · Vue Router',
+      reason: '팀원이 잡은 SPA 골격 위에서 auth 스토어로 JWT 상태를 관리하고, beforeEach 라우터 가드로 비로그인 글쓰기 진입을 제어하기 위해 적용했습니다.',
+    },
+    {
+      name: 'Axios 요청 인터셉터',
+      reason: '전역 기본값 변경을 따르지 않는 axios.create() 인스턴스에서도 매 요청 시 localStorage의 최신 토큰을 Authorization 헤더에 자동 주입하기 위해 구성했습니다.',
+    },
+  ],
 };

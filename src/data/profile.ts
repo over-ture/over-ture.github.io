@@ -15,6 +15,15 @@ export const profile = {
   sloganHighlight: '평가 기준부터',
   intro:
     '데이터 구축과 모델 학습·평가부터 서비스 연동, AI Agent 도구(MCP)까지 세 번의 팀 프로젝트에서 AI 파트를 맡았습니다.',
+  oneLineIntro:
+    '모델을 바꾸기 전에 평가 기준부터 만들고, 숫자와 근거로 개선을 검증하는 AI 엔지니어 임효민입니다.',
+  bio: [
+    '데이터 구축과 모델 학습·평가부터 서비스 연동, AI Agent 도구(MCP) 개발까지 세 번의 팀 프로젝트에서 AI 파트를 맡아온 AI 엔지니어입니다.',
+    '기능을 구현하는 데서 멈추지 않고 평가 도구를 먼저 설계해 데이터 품질과 모델 성능을 같은 기준으로 검증하며, 한계까지 투명하게 정리하는 방식을 지향합니다.',
+    '앞으로도 모델의 출력을 안정적인 서비스 계약과 장애 대응 흐름까지 책임 있게 연결하는 엔지니어로 성장하고 싶습니다.',
+  ],
+  closing:
+    '모델을 바꾸기 전에 평가 기준부터 만들고, 끝까지 검증하는 AI 엔지니어가 되겠습니다.',
 
   links: {
     github: 'https://github.com/over-ture',
@@ -98,12 +107,36 @@ export const principles = [
 
 /** 기술 역량 (점 5개 척도) */
 export const skillLevels: SkillLevel[] = [
-  { name: 'Python', level: 4 },
-  { name: 'JS', level: 3 },
-  { name: 'Django', level: 3 },
-  { name: 'FastAPI', level: 3 },
-  { name: 'MySQL', level: 3 },
-  { name: 'RAG', level: 3 },
+  {
+    name: 'Python',
+    level: 4,
+    note: 'PyTorch 시계열 모델 학습·GPU 추론 최적화, 대용량 데이터 파이프라인(521GB → 1Hz 캐시) 및 백엔드 API까지 주도적으로 구현합니다.',
+  },
+  {
+    name: 'JS',
+    level: 3,
+    note: 'Vue 3(Pinia·Axios)로 실제 API 연동 화면을 구현하고, TypeScript 기반으로 MCP 서버 도구 16종을 설계·개발했습니다.',
+  },
+  {
+    name: 'Django',
+    level: 3,
+    note: 'Django REST Framework로 게시글·댓글·좋아요 API 6종과 dj-rest-auth·SimpleJWT 기반 회원가입·권한 인증을 구현했습니다.',
+  },
+  {
+    name: 'FastAPI',
+    level: 3,
+    note: '멀티모달 추천(/rank)과 비동기 가상 피팅(/try-on) API를 구축하고, 대체 경로(fallback)와 30초 timeout deadline을 적용했습니다.',
+  },
+  {
+    name: 'MySQL',
+    level: 3,
+    note: '검수된 의류 상품 15,192건과 사이즈 데이터를 트랜잭션 단위로 시드하고 서비스 DB 스키마 계약에 맞춰 연동했습니다.',
+  },
+  {
+    name: 'RAG',
+    level: 3,
+    note: '멀티모달 임베딩(768차원) 기반 벡터 검색(15k 상품, 25ms)과 VLM 재정렬 파이프라인을 설계하고 TPO 24개 쿼리로 적합률을 평가했습니다.',
+  },
 ];
 
 /** About 화면의 기술 묶음. 무엇을 할 수 있는지를 프로젝트 근거로 적는다 */

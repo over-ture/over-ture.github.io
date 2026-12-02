@@ -1,0 +1,373 @@
+---
+import Chart from './Chart.astro';
+import Fig from './Fig.astro';
+import Metric from './Metric.astro';
+import { url } from '../lib/url';
+import type { Project } from '../data/types';
+
+interface RecordItem {
+  doc: string;
+  label: string;
+  title: string;
+}
+
+interface Props {
+  project: Project;
+  index: number;
+  records: RecordItem[];
+}
+
+const { project: p, index, records } = Astro.props;
+const code = `PROJECT ${String(index + 1).padStart(2, '0')}`;
+const pad = (n: number) => String(n).padStart(2, '0');
+const summaryFigure = p.hero ?? p.architecture?.figure;
+const archFigure = p.architecture?.figure;
+const archDiagram = p.architecture?.diagram;
+---
+
+<div class="project-deck" data-project={p.slug}>
+  <!-- ① 한 장 요약 -->
+  <section class="slide slide-project-start" id={`project-${p.slug}`}>
+    <div class="wrap">
+      <header class="slide-head">
+        <p class="eyebrow">{code} · ① 한 장 요약</p>
+        <h2 data-focus>{p.title}</h2>
+        <p class="slide-sub" data-focus="phrase">{p.tagline}</p>
+        <p class="slide-desc">{p.summary}</p>
+      </header>
+
+      <dl class="meta-bar" data-unfold style="--i: 0">
+        <div>
+          <dt>기간</dt>
+          <dd>{p.period}</dd>
+        </div>
+        {
+          p.team && (
+            <div>
+              <dt>인원</dt>
+              <dd>{p.team}</dd>
+            </div>
+          )
+        }
+        <div>
+          <dt>내 역할</dt>
+          <dd>{p.role}</dd>
+        </div>
+        <div>
+          <dt>사용 기술</dt>
+          <dd>{p.stack.slice(0, 5).join(' · ')}</dd>
+        </div>
+      </dl>
+
+      <div class="summary-grid">
+        <div class="summary-visual" data-unfold style="--i: 1">
+          {
+            summaryFigure ? (
+              <Fig {...summaryFigure} />
+            ) : (
+              archDiagram && <pre class="diagram">{archDiagram}</pre>
+            )
+          }
+          <div class="summary-links">
+            <a class="pill strong" href={url(`/projects/${p.slug}/`)}>전체 상세 보기 →</a>
+            {
+              records.map((r) => (
+                <a class="pill" href={url(`/projects/${p.slug}/${r.doc}/`)}>{r.label}</a>
+              ))
+            }
+            {
+              p.links.map((l) => (
+                <a class="pill muted" href={l.href} rel="noopener" target="_blank">
+                  {l.label} ↗
+                </a>
+              ))
+            }
+          </div>
+          {p.boundary && <p class="basis">{p.boundary}</p>}
+        </div>
+
+        <div class="summary-cards">
+          {
+            p.slideSummary ? (
+              <>
+                <article class="sum-card" data-unfold style="--i: 0">
+                  <h4>내가 구현한 주요 기능</h4>
+                  <p>{p.slideSummary.features}</p>
+                </article>
+                <article class="sum-card" data-unfold style="--i: 1">
+                  <h4>기억에 남는 문제 해결</h4>
+                  <p>{p.slideSummary.troubleshooting}</p>
+                </article>
+                <article class="sum-card" data-unfold style="--i: 2">
+                  <h4>결과와 배운 점</h4>
+                  <p>{p.slideSummary.outcome}</p>
+                </article>
+                {p.slideSummary.aiNote && (
+                  <article class="sum-card accent" data-unfold style="--i: 3">
+                    <h4>AI 활용</h4>
+                    <p>{p.slideSummary.aiNote}</p>
+                  </article>
+                )}
+              </>
+            ) : (
+              <article class="sum-card" data-unfold style="--i: 0">
+                <h4>요약</h4>
+                <p>{p.summary}</p>
+              </article>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 구조와 기술 -->
+  <section class="slide slide-alt" id={`project-${p.slug}-arch`}>
+    <div class="wrap">
+      <header class="slide-head">
+        <p class="eyebrow">{code} · ② 구조와 기술</p>
+        <h3 data-focus>서비스 구조와 사용 기술</h3>
+        <p class="slide-desc">전체 시스템 연결 구조와 핵심 기술을 선택한 이유입니다.</p>
+      </header>
+
+      <div class="arch-grid">
+        <div class="arch-visual" data-unfold style="--i: 0">
+          {archFigure && <Fig {...archFigure} />}
+          {
+            archDiagram && (
+              archFigure ? (
+                <details class="arch-details">
+                  <summary>텍스트 구조도 보기</summary>
+                  <pre class="diagram">{archDiagram}</pre>
+                </details>
+              ) : (
+                <pre class="diagram">{archDiagram}</pre>
+              )
+            )
+          }
+          {p.architecture?.note && <p class="basis">{p.architecture.note}</p>}
+        </div>
+
+        <div class="arch-reasons">
+          <h4 class="subhead">이 기술을 고른 이유</h4>
+          <ul class="reason-list">
+            {
+              (p.techReasons ?? []).map((t, idx) => (
+                <li class="reason-item" data-unfold style={`--i: ${idx}`}>
+                  <strong>{t.name}</strong>
+                  <p>{t.reason}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 핵심 기능 -->
+  <section class="slide" id={`project-${p.slug}-features`}>
+    <div class="wrap">
+      <header class="slide-head">
+        <p class="eyebrow">{code} · ③ 핵심 기능</p>
+        <h3 data-focus>내가 만든 핵심 기능</h3>
+        <p class="slide-desc">담당한 주요 기능과 구현 과정에서 신경 쓴 설계 기준입니다.</p>
+      </header>
+
+      <div class="feature-cards">
+        {
+          p.builds.map((b, i) => (
+            <article class="feature-card" data-unfold style={`--i: ${i}`}>
+              {b.figure && (
+                <div class="feature-media">
+                  <img src={url(b.figure.src)} alt={b.figure.alt} loading="lazy" decoding="async" />
+                </div>
+              )}
+              <div class="feature-body">
+                <span class="eyebrow">{pad(i + 1)}</span>
+                <h4>{b.title}</h4>
+                <p>{b.what}</p>
+                <div class="feature-why">
+                  <b>설계 배경</b>
+                  <p>{b.why}</p>
+                </div>
+                <ul class="tags">
+                  {b.tech.map((t) => <li>{t}</li>)}
+                </ul>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 문제 해결 -->
+  <section class="slide slide-alt" id={`project-${p.slug}-cases`}>
+    <div class="wrap">
+      <header class="slide-head">
+        <p class="eyebrow">{code} · ④ 문제 해결</p>
+        <h3 data-focus>문제 해결 경험 (트러블슈팅)</h3>
+      </header>
+
+      <div class="ts-list">
+        {
+          p.cases.map((c) => (
+            <article class="ts-card" data-unfold>
+              <h4>{c.title}</h4>
+              <ol class="ts-steps">
+                <li data-unfold style="--i: 0">
+                  <span class="step-num">1</span>
+                  <div>
+                    <strong>문제</strong>
+                    <p>{c.symptom}</p>
+                  </div>
+                </li>
+                <li data-unfold style="--i: 1">
+                  <span class="step-num">2</span>
+                  <div>
+                    <strong>{c.causeLabel ?? '원인'}</strong>
+                    <p>{c.cause}</p>
+                  </div>
+                </li>
+                <li data-unfold style="--i: 2">
+                  <span class="step-num">3</span>
+                  <div>
+                    <strong>해결</strong>
+                    <p>{c.action}</p>
+                  </div>
+                </li>
+                <li data-unfold style="--i: 3">
+                  <span class="step-num">4</span>
+                  <div>
+                    <strong>결과</strong>
+                    <p>{c.result}</p>
+                  </div>
+                </li>
+              </ol>
+              {c.compare && (
+                <div class="ba-box glass" data-focus="phrase">
+                  <div class="ba-meta">
+                    <span class="ba-label">{c.compare.label}</span>
+                    {c.compare.basis && <p class="basis">{c.compare.basis}</p>}
+                  </div>
+                  <div class="ba-values">
+                    <span class="ba-before">
+                      <small>{c.compare.beforeLabel ?? 'Before'}</small>
+                      <b>{c.compare.before}</b>
+                    </span>
+                    <span class="ba-arrow" aria-hidden="true">→</span>
+                    <span class="ba-after">
+                      <small>{c.compare.afterLabel ?? 'After'}</small>
+                      <b>{c.compare.after}</b>
+                    </span>
+                  </div>
+                </div>
+              )}
+              {c.chart && (
+                <details class="chart-toggle">
+                  <summary>측정 차트 보기</summary>
+                  <div class="chart-toggle-body">
+                    <Chart chart={c.chart} />
+                  </div>
+                </details>
+              )}
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="outcome-strip" data-unfold>
+        <h4 class="subhead">검증 결과 및 한계</h4>
+        {
+          p.results.length > 0 && (
+            <div class="results">
+              {p.results.map((m) => <Metric {...m} />)}
+            </div>
+          )
+        }
+        {
+          ((p.charts && p.charts.length > 0) || (p.figures && p.figures.length > 0)) && (
+            <details class="chart-toggle">
+              <summary>근거 그래프 · 실험 결과 보기</summary>
+              <div class="chart-toggle-body">
+                {p.charts && p.charts.map((ch) => <Chart chart={ch} />)}
+                {p.figures && p.figures.length > 0 && (
+                  <div class="figs">
+                    {p.figures.map((f) => <Fig {...f} />)}
+                  </div>
+                )}
+              </div>
+            </details>
+          )
+        }
+        {
+          p.limits.length > 0 && (
+            <div class="limits">
+              <b>한계 및 미검증 항목</b>
+              <ul>
+                {p.limits.map((t) => <li>{t}</li>)}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ AI 활용 & 검증 (AI 프로젝트만 표시) -->
+  {
+    p.aiUsage && (
+      <section class="slide" id={`project-${p.slug}-ai`}>
+        <div class="wrap">
+          <header class="slide-head">
+            <p class="eyebrow">{code} · ⑤ AI 활용 &amp; 검증</p>
+            <h3 data-focus>AI 활용 &amp; 검증</h3>
+            <p class="slide-desc">AI를 어디에 적용했고, 무엇을 직접 고치며, 어떤 기준으로 검증했는지 정리했습니다.</p>
+          </header>
+
+          <div class="ai-cards">
+            <article class="ai-card" data-unfold style="--i: 0">
+              <span class="ai-icon glass" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="6" width="12" height="12" rx="2" />
+                  <rect x="9" y="9" width="6" height="6" />
+                  <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+                </svg>
+              </span>
+              <h4>어디에 썼나요?</h4>
+              <p>{p.aiUsage.where}</p>
+            </article>
+
+            <article class="ai-card" data-unfold style="--i: 1">
+              <span class="ai-icon glass" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              </span>
+              <h4>내가 직접 고친 부분은?</h4>
+              <p>{p.aiUsage.fixed}</p>
+            </article>
+
+            <article class="ai-card" data-unfold style="--i: 2">
+              <span class="ai-icon glass" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <path d="m9 11 3 3L22 4" />
+                </svg>
+              </span>
+              <h4>어떻게 확인했나요?</h4>
+              <p>{p.aiUsage.verified}</p>
+            </article>
+          </div>
+
+          <div class="ai-impact glass" data-focus="phrase">
+            <b>AI 활용으로 달라진 점</b>
+            <p>{p.aiUsage.impact}</p>
+          </div>
+        </div>
+      </section>
+    )
+  }
+</div>

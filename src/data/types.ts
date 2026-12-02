@@ -86,6 +86,29 @@ export interface Project {
   links: ProjectLink[];
   /** 아직 없는 자료. 개발 서버에서만 보인다 */
   todo: string[];
+  /** PPTX 슬라이드 흐름용 요약/기술선택이유/AI활용 */
+  slideSummary?: SlideSummary;
+  techReasons?: TechReason[];
+  aiUsage?: AiUsage;
+}
+
+export interface TechReason {
+  name: string;
+  reason: string;
+}
+
+export interface SlideSummary {
+  features: string;
+  troubleshooting: string;
+  outcome: string;
+  aiNote?: string;
+}
+
+export interface AiUsage {
+  where: string;
+  fixed: string;
+  verified: string;
+  impact: string;
 }
 
 export type ProjectSlug = 'onmaum' | 'gordi' | 'devlink';
@@ -163,4 +186,5 @@ export interface SkillLevel {
   name: string;
   level: 1 | 2 | 3 | 4 | 5;
   max?: number;
+  note?: string;
 }
