@@ -1,0 +1,264 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Metric from '../../components/Metric.astro';
+import Compare from '../../components/Compare.astro';
+import Fig from '../../components/Fig.astro';
+import Chart from '../../components/Chart.astro';
+import Todo from '../../components/Todo.astro';
+import { url } from '../../lib/url';
+import { projects } from '../../data/projects';
+import type { Project } from '../../data/types';
+
+export function getStaticPaths() {
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      prev: projects[i - 1] ?? null,
+      next: projects[i + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  prev: Project | null;
+  next: Project | null;
+}
+const { project: p, prev, next } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+
+// 이 프로젝트의 상세 기록 (src/content/records/<slug>/*.md)
+const records = (await getCollection('records'))
+  .filter((e) => e.id.startsWith(p.slug + '/'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((e) => ({ doc: e.id.split('/')[1], label: e.data.label, title: e.data.title }));
+
+// 내용이 있는 구역만 번호를 매겨 보여 준다
+const sections = [
+  { id: 'problem', title: '풀려던 문제', show: p.problem.length > 0 },
+  { id: 'architecture', title: '구조', show: Boolean(p.architecture) },
+  { id: 'builds', title: '핵심 구현', show: p.builds.length > 0 },
+  { id: 'cases', title: '문제 해결', show: p.cases.length > 0 },
+  { id: 'results', title: '결과와 한계', show: p.results.length > 0 || p.limits.length > 0 },
+  { id: 'links', title: '기록과 근거', show: p.links.length > 0 || records.length > 0 },
+].filter((s) => s.show);
+const no = (id: string) => pad(sections.findIndex((s) => s.id === id) + 1);
+const has = (id: string) => sections.some((s) => s.id === id);
+---
+
+<Base title={p.title} description={p.summary}>
+  <header class="phead wrap">
+    <a class="back" href={url('/#projects')}>← 프로젝트 목록</a>
+    <h1>{p.title}</h1>
+    <p class="tagline">{p.tagline}</p>
+    <p class="summary">{p.summary}</p>
+    <ul class="tags">
+      {p.stack.map((t) => <li>{t}</li>)}
+    </ul>
+    <dl class="facts">
+      <div><dt>기간</dt><dd>{p.period}</dd></div>
+      <div><dt>과정</dt><dd>{p.course}</dd></div>
+      {p.team && <div><dt>팀</dt><dd>{p.team}</dd></div>}
+      <div><dt>역할</dt><dd>{p.role}</dd></div>
+    </dl>
+    {
+      records.length > 0 && (
+        <nav class="rec-nav" aria-label={p.title + ' 기록'}>
+          <a href={url('/projects/' + p.slug + '/')} aria-current="page">개요</a>
+          {records.map((r) => <a href={url('/projects/' + p.slug + '/' + r.doc + '/')}>{r.label}</a>)}
+        </nav>
+      )
+    }
+  </header>
+
+  <div class="wrap">
+    {p.hero && <div style="padding-bottom: 40px;"><Fig {...p.hero} /></div>}
+
+    {
+      has('problem') && (
+        <section class="dsec" id="problem">
+          <header>
+            <span class="eyebrow">{no('problem')}</span>
+            <h2>풀려던 문제</h2>
+          </header>
+          <div class="stack">
+            {p.problem.map((t) => <p class="prose">{t}</p>)}
+            {p.question && (
+              <div class="callout">
+                <b>AI 파트에서 좁힌 질문</b>
+                {p.question}
+              </div>
+            )}
+            <div>
+              <p class="label" style="margin-bottom: 8px;">내 담당 범위</p>
+              <ul class="dashes">
+                {p.scope.map((t) => <li>{t}</li>)}
+              </ul>
+              {p.boundary && <p class="basis">{p.boundary}</p>}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      p.architecture && (
+        <section class="dsec" id="architecture">
+          <header>
+            <span class="eyebrow">{no('architecture')}</span>
+            <h2>구조</h2>
+          </header>
+          <div class="stack">
+            {p.architecture.figure && <Fig {...p.architecture.figure} />}
+            {p.architecture.diagram && <pre class="diagram">{p.architecture.diagram}</pre>}
+            {p.architecture.note && <p class="prose">{p.architecture.note}</p>}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      has('builds') && (
+        <section class="dsec" id="builds">
+          <header>
+            <span class="eyebrow">{no('builds')}</span>
+            <h2>핵심 구현</h2>
+          </header>
+          <div class="builds">
+            {p.builds.map((b, i) => (
+              <article class="build">
+                <span class="eyebrow">{pad(i + 1)}</span>
+                <h3>{b.title}</h3>
+                <p>{b.what}</p>
+                <p class="why">
+                  <b>왜 이렇게 했나</b>
+                  <br />
+                  {b.why}
+                </p>
+                <ul class="tags">
+                  {b.tech.map((t) => <li>{t}</li>)}
+                </ul>
+                {b.figure && <Fig {...b.figure} />}
+              </article>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      has('cases') && (
+        <section class="dsec" id="cases">
+          <header>
+            <span class="eyebrow">{no('cases')}</span>
+            <h2>문제 해결</h2>
+          </header>
+          <div class="stack">
+            {p.cases.map((c) => (
+              <article class="case">
+                <h3>{c.title}</h3>
+                <div class={c.compare ? 'case-body' : 'case-body single'}>
+                  <dl class="steps">
+                    <div><dt>현상</dt><dd>{c.symptom}</dd></div>
+                    <div><dt>{c.causeLabel ?? '원인'}</dt><dd>{c.cause}</dd></div>
+                    <div><dt>조치</dt><dd>{c.action}</dd></div>
+                    <div><dt>결과</dt><dd>{c.result}</dd></div>
+                  </dl>
+                  {c.compare && <Compare {...c.compare} />}
+                </div>
+                {c.chart && (
+                  <div class="case-chart">
+                    <Chart chart={c.chart} />
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      has('results') && (
+        <section class="dsec" id="results">
+          <header>
+            <span class="eyebrow">{no('results')}</span>
+            <h2>결과와 한계</h2>
+          </header>
+          <div class="stack">
+            {p.results.length > 0 && (
+              <div class="results">
+                {p.results.map((m) => <Metric {...m} />)}
+              </div>
+            )}
+            {p.charts && p.charts.map((ch) => <Chart chart={ch} />)}
+            {p.figures && p.figures.length > 0 && (
+              <div class="figs">
+                {p.figures.map((f) => <Fig {...f} />)}
+              </div>
+            )}
+            {p.limits.length > 0 && (
+              <div class="limits">
+                <b>한계와 검증하지 않은 것</b>
+                <ul>
+                  {p.limits.map((t) => <li>{t}</li>)}
+                </ul>
+              </div>
+            )}
+            {p.retro && p.retro.map((t) => <p class="prose">{t}</p>)}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      has('links') && (
+        <section class="dsec" id="links">
+          <header>
+            <span class="eyebrow">{no('links')}</span>
+            <h2>기록과 근거</h2>
+          </header>
+          <ul class="links">
+            {records.map((r) => (
+              <li>
+                <a href={url('/projects/' + p.slug + '/' + r.doc + '/')}>{r.title}</a>
+                <span class="badge">이 사이트</span>
+              </li>
+            ))}
+            {p.links.map((l) => (
+              <li>
+                <a href={l.href} rel="noopener">{l.label}</a>
+                <span class="badge">{l.access === 'public' ? '공개' : 'SSAFY 로그인 필요'}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <div style="padding-bottom: 40px;">
+      <Todo items={p.todo} />
+    </div>
+
+    <nav class="pager" aria-label="다른 프로젝트">
+      <span>
+        {prev && (
+          <a href={url('/projects/' + prev.slug + '/')}>
+            <small>← 이전</small>
+            {prev.title}
+          </a>
+        )}
+      </span>
+      <span style="text-align: right;">
+        {next && (
+          <a href={url('/projects/' + next.slug + '/')}>
+            <small>다음 →</small>
+            {next.title}
+          </a>
+        )}
+      </span>
+    </nav>
+  </div>
+</Base>

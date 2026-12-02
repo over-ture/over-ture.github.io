@@ -1,0 +1,61 @@
+---
+import '../styles/global.css';
+import { url } from '../lib/url';
+import { profile } from '../data/profile';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = profile.intro } = Astro.props;
+const pageTitle = title
+  ? title + ' · ' + profile.name
+  : profile.name + ' · ' + profile.role + ' 포트폴리오';
+const { github, email } = profile.links;
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href={url('/')}>{profile.name}<span>{profile.role}</span></a>
+        <nav class="nav" aria-label="주요 메뉴">
+          <a href={url('/#capabilities')}>역량</a>
+          <a href={url('/#projects')}>프로젝트</a>
+          <a href={url('/about/')}>About</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>{profile.name} · {profile.role} · {profile.updated} 갱신</span>
+        <ul>
+          {github && <li><a href={github}>GitHub</a></li>}
+          {email && <li><a href={'mailto:' + email}>{email}</a></li>}
+          <li><a href={url('/about/')}>About</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

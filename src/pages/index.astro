@@ -1,0 +1,157 @@
+---
+import Base from '../layouts/Base.astro';
+import Metric from '../components/Metric.astro';
+import Todo from '../components/Todo.astro';
+import { url } from '../lib/url';
+import { profile, heroStats, principles } from '../data/profile';
+import { capabilities } from '../data/capabilities';
+import { featured, others } from '../data/projects';
+import type { ProjectSlug } from '../data/types';
+
+const { slogan, sloganHighlight, links } = profile;
+const at = sloganHighlight ? slogan.indexOf(sloganHighlight) : -1;
+const head = at >= 0 ? slogan.slice(0, at) : slogan;
+const tail = at >= 0 ? slogan.slice(at + sloganHighlight.length) : '';
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Base>
+  <section class="hero wrap">
+    <p class="eyebrow">Portfolio · {profile.updated}</p>
+    <h1>{head}{at >= 0 && <mark>{sloganHighlight}</mark>}{tail}</h1>
+    <p class="lead">{profile.intro}</p>
+    <div class="hero-links">
+      <a class="btn primary" href="#projects">프로젝트 보기</a>
+      {links.github && <a class="btn" href={links.github}>GitHub</a>}
+      {links.email && <a class="btn" href={'mailto:' + links.email}>이메일</a>}
+      {links.resume && <a class="btn" href={links.resume}>이력서</a>}
+    </div>
+    <div class="stats">
+      {heroStats.map((m) => <Metric {...m} />)}
+    </div>
+  </section>
+
+  <section class="section" id="capabilities">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">01 · Capabilities</p>
+        <h2>AI 역량 지도</h2>
+        <p>역량마다 어느 프로젝트에서 무엇으로 확인했는지 적었다. 프로젝트 이름을 누르면 상세로 이동한다.</p>
+      </header>
+      <table class="cap">
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr">역량</span></th>
+            {
+              featured.map((p) => (
+                <th scope="col">
+                  <a href={url('/projects/' + p.slug + '/')}>{p.title}</a>
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            capabilities.map((c) => (
+              <tr>
+                <th scope="row">
+                  <span class="cap-key">{c.key}</span>
+                  <span class="cap-name">{c.name}</span>
+                  <span class="cap-sum">{c.summary}</span>
+                </th>
+                {featured.map((p) => (
+                  <td data-label={p.title}>
+                    <ul>
+                      {(c.evidence[p.slug as ProjectSlug] ?? []).map((e) => (
+                        <li>{e}</li>
+                      ))}
+                    </ul>
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">02 · Projects</p>
+        <h2>프로젝트</h2>
+        <p>수치 아래 작은 글씨는 분모와 측정 조건이다.</p>
+      </header>
+      <div class="pcards">
+        {
+          featured.map((p, i) => (
+            <a class="pcard" href={url('/projects/' + p.slug + '/')}>
+              <div>
+                <span class="eyebrow">{pad(i + 1)}</span>
+                <h3>{p.title}</h3>
+                <p class="tagline">{p.tagline}</p>
+                <p class="summary">{p.summary}</p>
+                <p class="meta">
+                  {p.period} · {p.role}
+                </p>
+                <ul class="tags">
+                  {p.stack.slice(0, 6).map((t) => (
+                    <li>{t}</li>
+                  ))}
+                </ul>
+                <span class="more">자세히 보기 →</span>
+              </div>
+              <div class="pcard-metrics">
+                {p.headline.map((m) => (
+                  <Metric {...m} />
+                ))}
+              </div>
+            </a>
+          ))
+        }
+        {
+          others.map((p) => (
+            <a class="pcard small" href={url('/projects/' + p.slug + '/')}>
+              <div>
+                <span class="label">기본기</span>
+                <h3>{p.title}</h3>
+                <p class="summary">{p.summary}</p>
+                <p class="meta">
+                  {p.period} · {p.role}
+                </p>
+              </div>
+              <span class="more">자세히 보기 →</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="principles">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">03 · How I work</p>
+        <h2>일하는 방식</h2>
+      </header>
+      <ol class="principles">
+        {
+          principles.map((p, i) => (
+            <li>
+              <span class="eyebrow">{pad(i + 1)}</span>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+              <p class="basis">{p.evidence}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <div class="wrap" style="padding-bottom: 48px;">
+    <Todo title="프로필에서 채워야 할 것" items={profile.todo} />
+  </div>
+</Base>

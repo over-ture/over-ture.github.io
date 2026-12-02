@@ -1,0 +1,23 @@
+---
+/** 아직 없는 자료 목록. 개발 서버(npm run dev)에서만 보이고 배포본에는 나오지 않는다. */
+interface Props {
+  items: string[];
+  title?: string;
+}
+const { items, title = '채워야 할 것' } = Astro.props;
+const show = import.meta.env.DEV && items.length > 0;
+---
+
+{
+  show && (
+    <aside class="todo">
+      <strong>{title}</strong>
+      <ul>
+        {items.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+      <small>개발 서버에서만 보입니다.</small>
+    </aside>
+  )
+}

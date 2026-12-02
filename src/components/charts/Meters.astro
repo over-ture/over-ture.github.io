@@ -1,0 +1,42 @@
+---
+import type { MetersChart } from '../../data/types';
+
+interface Props {
+  chart: MetersChart;
+}
+const { chart: c } = Astro.props;
+const pct = (v: number) => '약 ' + (v * 100).toFixed(v < 0.1 ? 1 : 0) + '%';
+---
+
+<ul class="chart-legend">
+  <li><span class="key track"></span>{c.beforeLabel}</li>
+  <li><span class="key"></span>{c.afterLabel}</li>
+</ul>
+<div class="chart-body">
+  {
+    c.rows.map((r) => (
+      <div class="meter-row" tabindex="0" data-tip={r.before + ' → ' + r.after + '|' + r.label}>
+        <span class="meter-label">{r.label}</span>
+        <span class="meter-track">
+          <span class="meter-fill" style={'width:' + (r.ratio * 100).toFixed(1) + '%'} />
+        </span>
+        <span class="meter-fig">
+          {r.before} → <b>{r.after}</b>
+        </span>
+      </div>
+    ))
+  }
+</div>
+<details class="chart-table">
+  <summary>표로 보기</summary>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">항목</th><th scope="col">{c.beforeLabel}</th><th scope="col">{c.afterLabel}</th><th scope="col">이전 대비</th>
+      </tr>
+    </thead>
+    <tbody>
+      {c.rows.map((r) => <tr><th scope="row">{r.label}</th><td>{r.before}</td><td>{r.after}</td><td>{pct(r.ratio)}</td></tr>)}
+    </tbody>
+  </table>
+</details>

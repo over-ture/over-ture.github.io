@@ -1,0 +1,64 @@
+---
+import type { DumbbellChart } from '../../data/types';
+
+interface Props {
+  chart: DumbbellChart;
+}
+const { chart: c } = Astro.props;
+const span = c.max - c.min;
+const pos = (v: number) => Math.max(0, Math.min(100, ((v - c.min) / span) * 100));
+const fmt = (v: number) => (c.format === 'percent' ? Math.round(v * 100) + '%' : v.toFixed(2));
+const tick = (v: number) => (c.format === 'percent' ? Math.round(v * 100) + '%' : String(v));
+const rows = c.rows.map((r) => {
+  const pb = pos(r.before);
+  const pa = pos(r.after);
+  return {
+    ...r,
+    b: r.beforeText ?? fmt(r.before),
+    a: r.afterText ?? fmt(r.after),
+    pb,
+    pa,
+    lo: Math.min(pb, pa),
+    width: Math.abs(pa - pb),
+  };
+});
+---
+
+<ul class="chart-legend">
+  <li><span class="key dot soft"></span>{c.beforeLabel}</li>
+  <li><span class="key dot"></span>{c.afterLabel}</li>
+</ul>
+<div class="chart-body db">
+  <div class="db-grid" aria-hidden="true">
+    {c.ticks.map((t) => <i style={'left:' + pos(t) + '%'} />)}
+  </div>
+  {
+    rows.map((r) => (
+      <div class="db-row" tabindex="0" data-tip={r.b + ' → ' + r.a + '|' + r.label}>
+        <span class="db-label">
+          {r.label}
+          {r.showValues && <small>{r.b} → {r.a}</small>}
+        </span>
+        <span class="db-track">
+          <span class="db-line" style={'left:' + r.lo + '%;width:' + r.width + '%'} />
+          <span class="db-dot before" style={'left:' + r.pb + '%'} />
+          <span class="db-dot" style={'left:' + r.pa + '%'} />
+        </span>
+      </div>
+    ))
+  }
+  <div class="db-ticks" aria-hidden="true">
+    {c.ticks.map((t) => <span style={'left:' + pos(t) + '%'}>{tick(t)}</span>)}
+  </div>
+</div>
+<details class="chart-table">
+  <summary>표로 보기</summary>
+  <table>
+    <thead>
+      <tr><th scope="col">항목</th><th scope="col">{c.beforeLabel}</th><th scope="col">{c.afterLabel}</th></tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => <tr><th scope="row">{r.label}</th><td>{r.b}</td><td>{r.a}</td></tr>)}
+    </tbody>
+  </table>
+</details>

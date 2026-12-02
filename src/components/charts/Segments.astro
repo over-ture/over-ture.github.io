@@ -1,0 +1,42 @@
+---
+import type { SegmentsChart } from '../../data/types';
+
+interface Props {
+  chart: SegmentsChart;
+}
+const { chart: c } = Astro.props;
+const total = c.parts.reduce((sum, p) => sum + p.value, 0);
+const tone = (t: string) => (t === 'a' ? '' : ' ' + t);
+const pct = (v: number) => ((v / total) * 100).toFixed(1) + '%';
+const summary = c.parts.map((p) => p.label + ' ' + p.value + c.unit).join(', ');
+---
+
+<ul class="chart-legend">
+  {c.parts.map((p) => <li><span class={'key' + tone(p.tone)}></span>{p.label}</li>)}
+</ul>
+<div class="chart-body seg-bar" role="group" aria-label={summary}>
+  {
+    c.parts.map((p) => (
+      <span
+        class={'seg' + tone(p.tone)}
+        style={'flex:' + p.value + ' 1 0'}
+        tabindex="0"
+        data-tip={p.value + c.unit + ' (' + pct(p.value) + ')|' + p.label}
+      >
+        {p.value}{c.unit}
+      </span>
+    ))
+  }
+</div>
+<details class="chart-table">
+  <summary>표로 보기</summary>
+  <table>
+    <thead>
+      <tr><th scope="col">구분</th><th scope="col">{c.unit}</th><th scope="col">비율</th></tr>
+    </thead>
+    <tbody>
+      {c.parts.map((p) => <tr><th scope="row">{p.label}</th><td>{p.value}</td><td>{pct(p.value)}</td></tr>)}
+      <tr><th scope="row">합계</th><td>{total}</td><td>100%</td></tr>
+    </tbody>
+  </table>
+</details>

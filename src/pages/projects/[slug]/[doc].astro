@@ -1,0 +1,71 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { url } from '../../../lib/url';
+import { projects } from '../../../data/projects';
+
+export async function getStaticPaths() {
+  const all = await getCollection('records');
+  return all.map((entry) => {
+    const [slug, doc] = entry.id.split('/');
+    const siblings = all
+      .filter((e) => e.id.startsWith(slug + '/'))
+      .sort((a, b) => a.data.order - b.data.order)
+      .map((e) => ({ doc: e.id.split('/')[1], label: e.data.label }));
+    return { params: { slug, doc }, props: { entry, siblings } };
+  });
+}
+
+const { entry, siblings } = Astro.props;
+const { slug, doc } = Astro.params;
+const project = projects.find((p) => p.slug === slug);
+if (!project) throw new Error('프로젝트 데이터가 없는 기록: ' + entry.id);
+
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
+const needsLogin = project.links.some((l) => l.access === 'ssafy');
+---
+
+<Base title={entry.data.title + ' · ' + project.title} description={project.title + ' ' + entry.data.label + ' 기록'}>
+  <header class="phead wrap">
+    <a class="back" href={url('/projects/' + slug + '/')}>← {project.title} 개요</a>
+    <h1 class="rec-title">{entry.data.title}</h1>
+    <nav class="rec-nav" aria-label={project.title + ' 기록'}>
+      <a href={url('/projects/' + slug + '/')}>개요</a>
+      {
+        siblings.map((s) => (
+          <a href={url('/projects/' + slug + '/' + s.doc + '/')} aria-current={s.doc === doc ? 'page' : undefined}>
+            {s.label}
+          </a>
+        ))
+      }
+    </nav>
+  </header>
+
+  <div class="wrap rec">
+    {
+      toc.length > 2 && (
+        <aside class="rec-toc">
+          <p class="label">이 문서에서</p>
+          <ol>
+            {toc.map((h) => (
+              <li>
+                <a href={'#' + h.slug}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      )
+    }
+    <article class="md">
+      {
+        needsLogin && (
+          <p class="basis">
+            본문의 커밋·파일 링크 가운데 lab.ssafy.com과 Notion 주소는 팀 권한이 있어야 열린다.
+          </p>
+        )
+      }
+      <Content />
+    </article>
+  </div>
+</Base>

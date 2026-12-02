@@ -1,0 +1,58 @@
+---
+import type { BarsChart } from '../../data/types';
+
+interface Props {
+  chart: BarsChart;
+}
+const { chart: c } = Astro.props;
+---
+
+<div class="chart-body bars-panels">
+  {
+    c.panels.map((p) => (
+      <div>
+        <p class="bars-title">{p.title}</p>
+        <ul class="chart-legend">
+          <li><span class="key"></span>{p.highlightLabel}</li>
+          <li><span class="key neutral"></span>{p.restLabel}</li>
+        </ul>
+        <div class="bar-rows">
+          {p.rows.map((r) => (
+            <div class="bar-row" tabindex="0" data-tip={r.value.toFixed(1) + c.unit + '|' + r.label}>
+              <span class="bar-label">{r.label}</span>
+              <span class="bar-track">
+                <span
+                  class={r.highlight ? 'bar-fill hi' : 'bar-fill'}
+                  style={'width:calc((100% - 52px) * ' + (r.value / c.max).toFixed(4) + ')'}
+                />
+                <span class="bar-val">{r.value.toFixed(1)}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))
+  }
+</div>
+<details class="chart-table">
+  <summary>표로 보기</summary>
+  <table>
+    <thead>
+      <tr><th scope="col">구분</th><th scope="col">항목</th><th scope="col">값 ({c.unit})</th><th scope="col">표시</th></tr>
+    </thead>
+    <tbody>
+      {
+        c.panels.map((p) =>
+          p.rows.map((r) => (
+            <tr>
+              <td>{p.title}</td>
+              <th scope="row">{r.label}</th>
+              <td>{r.value.toFixed(1)}</td>
+              <td>{r.highlight ? p.highlightLabel : p.restLabel}</td>
+            </tr>
+          )),
+        )
+      }
+    </tbody>
+  </table>
+</details>
