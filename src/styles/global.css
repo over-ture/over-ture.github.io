@@ -174,8 +174,8 @@ code {
   top: 0;
   z-index: 15;
   background: var(--glass-bg);
-  backdrop-filter: blur(14px) saturate(165%);
   -webkit-backdrop-filter: blur(14px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(165%);
   border-bottom: 1px solid var(--glass-border);
   box-shadow: inset 0 -1px 0 var(--glass-ring-bottom);
 }
@@ -212,10 +212,25 @@ code {
 .nav a {
   color: var(--ink-2);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .nav a:hover {
   color: var(--accent);
+}
+
+/* 좁은 화면: 메뉴 5개가 한 줄에 들어가도록 직함을 숨기고 간격을 줄인다 */
+@media (max-width: 480px) {
+  .brand span {
+    display: none;
+  }
+}
+
+@media (max-width: 340px) {
+  .nav {
+    gap: 10px;
+    font-size: 0.88rem;
+  }
 }
 
 .site-footer {
@@ -373,8 +388,8 @@ code {
   border: 1px solid var(--glass-border);
   border-radius: 999px;
   background: var(--glass-bg);
-  backdrop-filter: blur(10px) saturate(150%);
   -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
   color: var(--ink);
   font-size: 0.92rem;
   font-weight: 600;
@@ -1785,8 +1800,8 @@ code {
   position: relative;
   isolation: isolate;
   background: var(--glass-bg);
-  backdrop-filter: blur(16px) saturate(165%);
   -webkit-backdrop-filter: blur(16px) saturate(165%);
+  backdrop-filter: blur(16px) saturate(165%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
 }
@@ -1853,7 +1868,8 @@ code {
   border-radius: 16px;
 }
 
-@media (min-width: 1340px) {
+/* 목차 폭(약 173px)과 강조 확대(1.035배)가 본문과 겹치지 않는 최소 폭 */
+@media (min-width: 1536px) {
   .deck-rail {
     display: block;
   }
@@ -2754,8 +2770,8 @@ code {
   border-left: 3px solid var(--accent);
   border-radius: 0 var(--radius) var(--radius) 0;
   background: color-mix(in srgb, var(--accent-soft) 72%, var(--glass-bg));
-  backdrop-filter: blur(12px) saturate(150%);
   -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
   box-shadow: var(--glass-shadow);
 }
 
@@ -2881,8 +2897,8 @@ code {
   .glass,
   .ai-impact {
     background: var(--surface);
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     border-color: var(--rule);
   }
 
