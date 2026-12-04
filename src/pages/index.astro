@@ -39,6 +39,8 @@ const history = [
   { title: '수상', items: profile.awards },
   { title: '자격증', items: profile.certificates },
 ].filter((group) => group.items.length > 0);
+// 묶음이 하나뿐이면 슬라이드 제목이 묶음 제목을 대신한다 (묶음 제목 생략, 항목은 h3)
+const historyTitle = history.map((group) => group.title).join(' · ');
 
 const deckItems = [
   { id: 'cover', label: '표지' },
@@ -49,6 +51,7 @@ const deckItems = [
     id: `project-${p.slug}`,
     label: `P${pad(i + 1)} · ${p.title}`,
   })),
+  ...(history.length > 0 ? [{ id: 'education', label: '04 · EDUCATION' }] : []),
   { id: 'thank-you', label: 'THANK YOU' },
 ];
 ---
@@ -158,27 +161,6 @@ const deckItems = [
               {profile.bio.map((line) => <li>{line}</li>)}
             </ul>
           </div>
-
-          <div class="history-grid" data-unfold style="--i: 3">
-            {
-              history.map((group) => (
-                <div class="history-block">
-                  <h3 class="subhead">{group.title}</h3>
-                  <ul class="rows">
-                    {group.items.map((item) => (
-                      <li>
-                        <span class="label">{item.period}</span>
-                        <div>
-                          <h4>{item.title}</h4>
-                          {item.note && <p>{item.note}</p>}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))
-            }
-          </div>
         </div>
       </div>
     </div>
@@ -271,6 +253,39 @@ const deckItems = [
         records={recordsBySlug.get(p.slug) ?? []}
       />
     ))
+  }
+
+  <!-- 04 EDUCATION: 학력 · 교육 (수상·자격증이 채워지면 같은 슬라이드에 이어 붙는다) -->
+  {
+    history.length > 0 && (
+      <section class="slide" id="education">
+        <div class="wrap">
+          <header class="slide-head">
+            <p class="eyebrow">04 · EDUCATION</p>
+            <h2 data-focus>{historyTitle}</h2>
+          </header>
+
+          <div class="history-grid" data-unfold style="--i: 1">
+            {history.map((group) => (
+              <div class="history-block">
+                {history.length > 1 && <h3 class="subhead">{group.title}</h3>}
+                <ul class="rows">
+                  {group.items.map((item) => (
+                    <li>
+                      <span class="label">{item.period}</span>
+                      <div>
+                        {history.length > 1 ? <h4>{item.title}</h4> : <h3>{item.title}</h3>}
+                        {item.note && <p>{item.note}</p>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
   }
 
   <!-- THANK YOU -->
