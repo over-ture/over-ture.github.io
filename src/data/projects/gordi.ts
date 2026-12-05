@@ -9,7 +9,7 @@ export const gordi: Project = {
   tagline: '함께 고르는 AI 패션 서비스',
   summary:
     '예산·취향·상황에 맞는 옷을 추천받고, 친구들과 같은 티어표에서 비교하며 아바타 가상 피팅으로 착장을 확인하는 서비스입니다. AI 담당으로 상품 데이터 구축부터 추천·가상 피팅 API, 모델 평가와 배포 연동까지 맡았습니다.',
-  period: '2026-07 ~ 08',
+  period: '2026-07-09 ~ 08-10',
   course: 'SSAFY 15기 팀 프로젝트 · AI 추천 · 웹 서비스',
   team: '7인 (Frontend 3 · Backend 3 · AI 1)',
   role: 'AI 담당 (1인)',

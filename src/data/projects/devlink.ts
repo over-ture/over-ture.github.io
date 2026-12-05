@@ -164,7 +164,7 @@ export const devlink: Project = {
       { lead: 'vLLM HTTP 400 거절 해결', text: 'h2c 업그레이드 헤더 원인 특정 후 HTTP/1.1 고정' },
     ],
     outcome: [
-      { lead: '좀비 세션 회수 · 훅 가속', text: 'Windows Codex 죽은 MCP 세션 즉시 회수 및 프롬프트 훅 36~39ms 단축' },
+      { lead: '좀비 세션 회수 · 훅 가속', text: 'Windows Codex 죽은 MCP 세션 즉시 회수, 프롬프트 훅 1.6~1.7초 → 36~39ms' },
       { lead: '릴리스 검증 · 기여도', text: '3개 OS CI·E2E 구축, client 커밋 129건·PR 82건(server PR 6건)' },
     ],
     aiNote: [
