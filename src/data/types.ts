@@ -59,6 +59,7 @@ export interface Project {
   summary: string;
   period: string;
   course: string;
+  award?: string;
   team?: string;
   role: string;
   scope: string[];
@@ -83,6 +84,8 @@ export interface Project {
   limits: string[];
   retro?: string[];
   hero?: Figure;
+  /** 홈 카드용 경량 정적 썸네일 (미지정 시 hero 사용) */
+  thumb?: Figure;
   links: ProjectLink[];
   /** 아직 없는 자료. 개발 서버에서만 보인다 */
   todo: string[];
@@ -97,11 +100,16 @@ export interface TechReason {
   reason: string;
 }
 
+export interface SummaryPoint {
+  lead: string;
+  text: string;
+}
+
 export interface SlideSummary {
-  features: string;
-  troubleshooting: string;
-  outcome: string;
-  aiNote?: string;
+  features: SummaryPoint[];
+  troubleshooting: SummaryPoint[];
+  outcome: SummaryPoint[];
+  aiNote?: SummaryPoint[];
 }
 
 export interface AiUsage {
@@ -112,13 +120,6 @@ export interface AiUsage {
 }
 
 export type ProjectSlug = 'onmaum' | 'gordi' | 'devlink';
-
-export interface Capability {
-  key: string;
-  name: string;
-  summary: string;
-  evidence: Record<ProjectSlug, string[]>;
-}
 
 /** 전후 비교 (항목마다 두 점을 선으로 잇는다) */
 export interface DumbbellChart {
@@ -183,6 +184,7 @@ export type Chart = DumbbellChart | BarsChart | SegmentsChart | MetersChart;
 
 /** 기술별 숙련도 (점 5개 척도) */
 export interface SkillLevel {
+  category?: string;
   name: string;
   level: 1 | 2 | 3 | 4 | 5;
   max?: number;

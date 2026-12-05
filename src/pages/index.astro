@@ -1,12 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Metric from '../components/Metric.astro';
 import SkillLevels from '../components/SkillLevels.astro';
-import ProjectSlides from '../components/ProjectSlides.astro';
 import Todo from '../components/Todo.astro';
 import { url } from '../lib/url';
-import { profile, skillLevels } from '../data/profile';
-import { projects } from '../data/projects';
+import { profile, heroStats, skillLevels } from '../data/profile';
+import { projects, aiProjects } from '../data/projects';
 
 const { slogan, sloganHighlight, links } = profile;
 const at = sloganHighlight ? slogan.indexOf(sloganHighlight) : -1;
@@ -14,44 +13,27 @@ const head = at >= 0 ? slogan.slice(0, at) : slogan;
 const tail = at >= 0 ? slogan.slice(at + sloganHighlight.length) : '';
 const pad = (n: number) => String(n).padStart(2, '0');
 
-const allRecords = await getCollection('records');
-const recordsBySlug = new Map<string, { doc: string; label: string; title: string }[]>();
-for (const entry of allRecords) {
-  const [slug, doc] = entry.id.split('/');
-  const list = recordsBySlug.get(slug) ?? [];
-  list.push({ doc, label: entry.data.label, title: entry.data.title });
-  recordsBySlug.set(slug, list);
-}
-for (const entry of allRecords) {
-  const [slug] = entry.id.split('/');
-  const list = recordsBySlug.get(slug);
-  if (list) {
-    list.sort((a, b) => {
-      const ea = allRecords.find((r) => r.id === `${slug}/${a.doc}`);
-      const eb = allRecords.find((r) => r.id === `${slug}/${b.doc}`);
-      return (ea?.data.order ?? 99) - (eb?.data.order ?? 99);
-    });
-  }
-}
-
 const history = [
   { title: '학력 · 교육', items: profile.education },
   { title: '수상', items: profile.awards },
   { title: '자격증', items: profile.certificates },
 ].filter((group) => group.items.length > 0);
-// 묶음이 하나뿐이면 슬라이드 제목이 묶음 제목을 대신한다 (묶음 제목 생략, 항목은 h3)
-const historyTitle = history.map((group) => group.title).join(' · ');
+const historyTitle = history.length > 1 ? '학력 · 수상 · 자격' : (history[0]?.title ?? '학력 · 교육');
+const historyEyebrow =
+  profile.awards.length > 0 || profile.certificates.length > 0
+    ? '04 · BACKGROUND'
+    : '04 · EDUCATION';
+
+const coreProjects = aiProjects;
+const coreSlugs = new Set(coreProjects.map((p) => p.slug));
+const subProjects = projects.filter((p) => !coreSlugs.has(p.slug));
 
 const deckItems = [
   { id: 'cover', label: '표지' },
   { id: 'about-me', label: '01 · ABOUT ME' },
   { id: 'skills', label: '02 · SKILLS' },
   { id: 'projects', label: '03 · PROJECTS' },
-  ...projects.map((p, i) => ({
-    id: `project-${p.slug}`,
-    label: `P${pad(i + 1)} · ${p.title}`,
-  })),
-  ...(history.length > 0 ? [{ id: 'education', label: '04 · EDUCATION' }] : []),
+  ...(history.length > 0 ? [{ id: 'education', label: historyEyebrow }] : []),
   { id: 'thank-you', label: 'THANK YOU' },
 ];
 ---
@@ -89,10 +71,12 @@ const deckItems = [
         <h1 class="cover-title">{head}{at >= 0 && <mark>{sloganHighlight}</mark>}{tail}</h1>
         <p class="cover-lead">{profile.intro}</p>
         <div class="hero-links">
-          <a class="btn primary" href="#about-me">자기소개부터 보기 ↓</a>
-          <a class="btn" href="#projects">프로젝트 목록 ({projects.length})</a>
-          {links.github && <a class="btn" href={links.github} rel="noopener" target="_blank">GitHub</a>}
+          <a class="btn primary" href="#projects">프로젝트 보기 ({projects.length}) ↓</a>
+          {links.opensource && <a class="btn" href={links.opensource} rel="noopener" target="_blank">DevLink 오픈소스 ↗</a>}
           {links.email && <a class="btn" href={`mailto:${links.email}`}>이메일</a>}
+        </div>
+        <div class="cover-stats" aria-label="주요 성과 요약">
+          {heroStats.map((m) => <Metric {...m} />)}
         </div>
       </div>
     </div>
@@ -132,6 +116,17 @@ const deckItems = [
                     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                   </svg>
                   <a href={`mailto:${links.email}`}>{links.email}</a>
+                </li>
+              )
+            }
+            {
+              links.opensource && (
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                  </svg>
+                  <a href={links.opensource} rel="noopener" target="_blank">DevLink 오픈소스 ↗</a>
                 </li>
               )
             }
@@ -181,14 +176,14 @@ const deckItems = [
             <i class="on" /><i class="on" /><i class="on" /><i class="on" /><i />
           </span>
           <strong>4/5 · 능숙</strong>
-          <span>혼자서 설계·구현·최적화까지 가능</span>
+          <span>주력 프로젝트에서 설계·구현·최적화까지 단독 수행</span>
         </div>
         <div class="legend-item">
           <span class="legend-dots" aria-hidden="true">
             <i class="on" /><i class="on" /><i class="on" /><i /><i />
           </span>
           <strong>3/5 · 활용</strong>
-          <span>자료와 문서를 참고해 서비스 기능 구현 가능</span>
+          <span>문서와 레퍼런스를 참고해 서비스 기능 구현·검증 가능</span>
         </div>
       </div>
 
@@ -202,15 +197,17 @@ const deckItems = [
       <header class="slide-head">
         <p class="eyebrow">03 · PROJECTS</p>
         <h2 data-focus>프로젝트 목록</h2>
+        <p class="slide-desc">프로젝트를 선택하면 전용 페이지에서 구조·핵심 기능·문제 해결과 상세 기록을 확인할 수 있습니다.</p>
       </header>
 
       <div class="proj-toc">
         {
-          projects.map((p, i) => {
-            const thumb = p.hero ?? p.architecture?.figure;
+          coreProjects.map((p, i) => {
+            const thumb = p.thumb ?? p.hero ?? p.architecture?.figure;
+            const isDiagramThumb = !p.thumb && !p.hero && Boolean(p.architecture?.figure);
             return (
-              <a class="proj-toc-card" href={`#project-${p.slug}`} data-unfold style={`--i: ${i}`}>
-                <div class="proj-thumb">
+              <a class="proj-toc-card" href={url(`/projects/${p.slug}/`)} data-unfold style={`--i: ${i}`}>
+                <div class:list={['proj-thumb', { 'is-diagram': isDiagramThumb }]}>
                   {thumb ? (
                     <img src={url(thumb.src)} alt={thumb.alt} loading="lazy" decoding="async" />
                   ) : (
@@ -226,34 +223,87 @@ const deckItems = [
                     <span class="eyebrow">PROJECT {pad(i + 1)}</span>
                     <span class="proj-period">
                       {p.period}
-                      {p.team ? ` · ${p.team}` : ''}
+                      {p.team ? ` · ${p.team.split(' (')[0]}` : ''}
                     </span>
                   </div>
-                  <h3>{p.title}</h3>
+                  <div class="proj-title-row">
+                    <h3>{p.title}</h3>
+                    {p.award && <span class="award-badge">{p.award}</span>}
+                  </div>
                   <p class="proj-tagline">{p.tagline}</p>
+                  {
+                    p.headline.length > 0 && (
+                      <ul class="proj-kpis" aria-label="대표 성과">
+                        {p.headline.slice(0, 2).map((m) => (
+                          <li>
+                            <strong>{m.value}</strong>
+                            <span>{m.label}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )
+                  }
                   <p class="proj-role">
                     <b>내 역할</b> {p.role}
                   </p>
-                  <span class="more">슬라이드 보기 ↓</span>
+                  <span class="more">상세 보기 →</span>
                 </div>
               </a>
             );
           })
         }
       </div>
+
+      {
+        subProjects.length > 0 && (
+          <div class="sub-proj-block" data-unfold style="--i: 3">
+            <div class="sub-proj-head">
+              <span class="eyebrow">SUB PROJECT · WEB FUNDAMENTALS</span>
+              <p>단기 페어 과제로 REST API와 인증·프론트엔드 연동을 구현한 프로젝트입니다.</p>
+            </div>
+            <div class="sub-proj-list">
+              {subProjects.map((p) => (
+                <a class="sub-proj-strip" href={url(`/projects/${p.slug}/`)}>
+                  <div class="sub-proj-main">
+                    <div class="proj-toc-meta">
+                      <span class="eyebrow">SUB PROJECT</span>
+                      <span class="proj-period">
+                        {p.period}
+                        {p.team ? ` · ${p.team}` : ''}
+                      </span>
+                    </div>
+                    <h3>{p.title}</h3>
+                    <p class="proj-tagline">{p.tagline}</p>
+                    {
+                      p.headline.length > 0 && (
+                        <ul class="sub-proj-kpis" aria-label="대표 성과">
+                          {p.headline.slice(0, 2).map((m) => (
+                            <li>
+                              <strong>{m.value}</strong>
+                              <span>{m.label}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )
+                    }
+                    <p class="proj-role">
+                      <b>내 역할</b> {p.role}
+                    </p>
+                  </div>
+                  <div class="sub-proj-side">
+                    <ul class="tags">
+                      {p.stack.slice(0, 5).map((t) => <li>{t}</li>)}
+                    </ul>
+                    <span class="more">상세 보기 →</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        )
+      }
     </div>
   </section>
-
-  <!-- PROJECT 01 ~ 04 SLIDES -->
-  {
-    projects.map((p, i) => (
-      <ProjectSlides
-        project={p}
-        index={i}
-        records={recordsBySlug.get(p.slug) ?? []}
-      />
-    ))
-  }
 
   <!-- 04 EDUCATION: 학력 · 교육 (수상·자격증이 채워지면 같은 슬라이드에 이어 붙는다) -->
   {
@@ -261,7 +311,7 @@ const deckItems = [
       <section class="slide" id="education">
         <div class="wrap">
           <header class="slide-head">
-            <p class="eyebrow">04 · EDUCATION</p>
+            <p class="eyebrow">{historyEyebrow}</p>
             <h2 data-focus>{historyTitle}</h2>
           </header>
 
@@ -310,6 +360,14 @@ const deckItems = [
             )
           }
           {
+            links.opensource && (
+              <li>
+                <span class="label">DevLink 오픈소스</span>
+                <a href={links.opensource} rel="noopener" target="_blank">github.com/DevLink-labs</a>
+              </li>
+            )
+          }
+          {
             links.github && (
               <li>
                 <span class="label">GitHub</span>
@@ -321,7 +379,7 @@ const deckItems = [
 
         <div class="hero-links">
           <a class="btn primary" href="#cover">↑ 맨 위로</a>
-          <a class="btn" href={url('/about/')}>상세 프로필 보기</a>
+          <a class="btn" href="#projects">프로젝트 다시 보기</a>
         </div>
       </div>
     </div>
@@ -367,7 +425,7 @@ const deckItems = [
           }
         }
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      { rootMargin: '0px 0px 40px 0px', threshold: 0.02 },
     );
 
     for (const el of [...focusNodes, ...unfoldNodes]) {
@@ -416,6 +474,7 @@ const deckItems = [
 
     for (const el of phraseNodes) {
       const rect = el.getBoundingClientRect();
+      if (rect.height === 0) continue;
       const center = rect.top + rect.height * 0.5;
       if (center >= vh * 0.16 && center <= vh * 0.65) {
         const dist = Math.abs(center - targetY);

@@ -9,16 +9,16 @@ export const thread: Project = {
   summary:
     '도서 정보를 보고 독서 기록(Thread)을 남기며 댓글과 좋아요로 소통하는 웹 서비스입니다. 2인 하루 과제에서 게시글·댓글·좋아요·회원 인증 API와 Vue 화면의 실제 API 연동을 맡았습니다.',
   period: '2026-06-12 (1일)',
-  course: 'SSAFY 15기 1학기 12차 프로젝트 과제',
+  course: 'SSAFY 15기 웹 백엔드·프론트엔드 단기 페어 과제',
   team: '2인 페어',
-  role: '게시글·인증 API, Vue 연동 (F1206~F1209)',
+  role: '게시글·인증 API, Vue 실연동',
   scope: [
     '게시글·댓글·좋아요 REST API 6종',
     '도서·카테고리 API DB 조회 전환',
     '회원가입 확장과 JWT 로그인',
     'Vue 화면의 Mock → 실제 API 연동',
   ],
-  boundary: '기본 코드(모델·fixture·Vue 골격)와 홈·도서 목록·도서 상세 화면(F1201~F1206)은 팀원이 구현했습니다.',
+  boundary: '기본 코드(모델·fixture·Vue 골격)와 홈·도서 목록·도서 상세 화면은 팀원이 구현했습니다.',
   stack: ['Django 5.2', 'Django REST Framework', 'dj-rest-auth', 'SimpleJWT', 'Vue 3', 'Pinia', 'Axios', 'SQLite'],
   headline: [
     {
@@ -43,14 +43,14 @@ export const thread: Project = {
   architecture: {
     diagram: [
       'Vue 3 (Vite, :5173)',
-      '  ├─ Pinia auth 스토어 ─ JWT·사용자 정보 보관',
-      '  ├─ Axios 인스턴스 ─ 요청 인터셉터가 Authorization: Bearer 자동 주입',
-      '  └─ Router beforeEach ─ 비로그인 사용자의 글쓰기 진입 차단',
-      '        │ REST (CORS 허용: localhost:5173)',
+      '  ├─ Pinia auth 스토어 (JWT · 사용자 상태)',
+      '  ├─ Axios 인터셉터 (Bearer 토큰 자동 주입)',
+      '  └─ Router 가드 (비로그인 글쓰기 차단)',
+      '        │ REST (CORS: localhost:5173)',
       'Django 5.2 + DRF (:8000)',
-      '  ├─ dj-rest-auth + allauth ─ 회원가입·로그인, JWT 발급 (SimpleJWT)',
-      '  ├─ books 앱 ─ Book · Category · Thread · Comment',
-      '  └─ accounts 앱 ─ AbstractUser 확장 (나이·성별·독서량·관심 장르)',
+      '  ├─ dj-rest-auth + allauth (SimpleJWT)',
+      '  ├─ books 앱 (Book·Category·Thread·Comment)',
+      '  └─ accounts 앱 (AbstractUser 확장)',
       'SQLite · media/ (게시글 커버 이미지)',
     ].join('\n'),
     note: 'Vue 3 프론트엔드와 Django REST Framework 백엔드를 JWT 기반으로 연동하고, CORS를 허용해 로컬 개발 환경에서 분리 실행했습니다.',
@@ -106,18 +106,29 @@ export const thread: Project = {
     'SECRET_KEY가 settings에 하드코딩되어 있어 환경 변수로 분리해야 합니다.',
     '기본 코드의 OpenAI 기반 커버 이미지 생성(books/utils.py)은 사용하지 않았고, 명세대로 제공 이미지 무작위 지정만 연결했습니다.',
   ],
+  retro: [
+    '하루짜리 페어 과제였지만 REST API 설계, 작성자 권한 분리(401/403), JWT 인증과 Vue SPA 인터셉터 연동을 처음부터 끝까지 연결해 보며 이후 AI 서비스 API를 구축할 때 필요한 웹 기본기를 다졌습니다.',
+    '2026-12 재실행 검증 과정에서 requirements.txt의 django-allauth 누락과 SECRET_KEY 하드코딩을 발견했고, 이후 팀 프로젝트에서는 의존성 고정·환경 변수 분리·Docker 실행 검증을 기본 원칙으로 삼았습니다.',
+  ],
   links: [
-    { label: '팀 저장소 12-pjt', href: 'https://lab.ssafy.com/dlwjdgns0709/12-pjt', access: 'ssafy' },
-    { label: '개인 Fork 저장소 12-pjt', href: 'https://lab.ssafy.com/gyals7056/12-pjt', access: 'ssafy' },
+    { label: '팀 GitLab 저장소 (ThRead)', href: 'https://lab.ssafy.com/dlwjdgns0709/12-pjt', access: 'ssafy' },
+    { label: '개인 Fork 저장소 (ThRead)', href: 'https://lab.ssafy.com/gyals7056/12-pjt', access: 'ssafy' },
   ],
   todo: ['화면 캡처 2~3장 (로컬 실행 후, 선택)'],
   slideSummary: {
-    features:
-      '게시글·댓글·좋아요 REST API 6종, dj-rest-auth 기반 회원가입 확장 및 JWT 로그인, Vue 3 로그인·회원가입 화면과 실제 API 연동을 구현했습니다.',
-    troubleshooting:
-      'axios.create() 인스턴스에 인증 토큰이 반영되지 않던 문제를 요청 인터셉터로 해결하고, dj-rest-auth의 allauth·sites 의존 설정을 구성해 JWT 발급을 정상화했습니다.',
-    outcome:
-      '2026-12 저장소 재실행에서 회원가입 201, 비로그인 401·타인 삭제 403, 프론트 빌드 통과를 확인하며 웹 기본기와 API 인증 흐름을 정리했습니다.',
+    features: [
+      { lead: 'REST API 6종 구현', text: '게시글·댓글·좋아요 CRUD 및 도서·카테고리 DB 조회 전환' },
+      { lead: '회원가입 확장 · JWT 인증', text: 'dj-rest-auth 기반 확장 프로필 저장 및 SimpleJWT 로그인' },
+      { lead: 'Vue 3 실제 API 연동', text: '로그인·회원가입 화면 신설 및 Mock 데이터를 서버 연동으로 전환' },
+    ],
+    troubleshooting: [
+      { lead: 'Axios 인증 헤더 미반영 해결', text: '요청 인터셉터에서 localStorage JWT 토큰 자동 주입' },
+      { lead: 'allauth 연동 설정 정상화', text: 'sites·allauth 앱·미들웨어 의존 설정으로 회원가입 JWT 발급 복구' },
+    ],
+    outcome: [
+      { lead: '재실행 검증 통과', text: '2026-12 기준 회원가입 201 · 비로그인 401 · 타인 삭제 403 확인' },
+      { lead: '프론트 빌드 확인', text: 'npm ci + vite build 정상 통과 및 웹 API 인증 기본기 정리' },
+    ],
   },
   techReasons: [
     {

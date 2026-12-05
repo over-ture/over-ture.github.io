@@ -3,14 +3,14 @@ import { modelEvalChart, tpoChart, vlmVotesChart } from '../charts/gordi';
 
 export const gordi: Project = {
   slug: 'gordi',
-  order: 2,
+  order: 3,
   featured: true,
   title: '고르디 (Gordi)',
   tagline: '함께 고르는 AI 패션 서비스',
   summary:
     '예산·취향·상황에 맞는 옷을 추천받고, 친구들과 같은 티어표에서 비교하며 아바타 가상 피팅으로 착장을 확인하는 서비스입니다. AI 담당으로 상품 데이터 구축부터 추천·가상 피팅 API, 모델 평가와 배포 연동까지 맡았습니다.',
   period: '2026-07 ~ 08',
-  course: 'SSAFY 15기 공통 프로젝트',
+  course: 'SSAFY 15기 팀 프로젝트 · AI 추천 · 웹 서비스',
   team: '7인 (Frontend 3 · Backend 3 · AI 1)',
   role: 'AI 담당 (1인)',
   scope: [
@@ -40,6 +40,11 @@ export const gordi: Project = {
       basis: '로컬 검색 단계 실측, 전체 API 응답시간과 구분',
     },
   ],
+  thumb: {
+    src: '/images/gordi/room-thumb.webp',
+    alt: '고르디 방 화면으로 왼쪽에 AI 가상 피팅, 가운데에 공동 티어표가 배치된 모습',
+    caption: '방 화면 정적 썸네일',
+  },
   hero: {
     src: '/images/gordi/room.gif',
     alt: '고르디 방 화면으로 왼쪽에 AI 가상 피팅, 가운데에 공동 티어표가 배치된 모습',
@@ -104,7 +109,7 @@ export const gordi: Project = {
       action:
         '24개 쿼리 팀 판정 도구를 만들고, 상황 균형 수집·VLM 태깅·재임베딩을 진행했습니다.',
       result:
-        '15,192건 카탈로그에서 TPO macro 적합률 0.9267을 기록했습니다.',
+        '15,192건 카탈로그 재평가에서 24개 중 20개 쿼리가 개선돼 전체 적합률이 0.1544 올랐습니다.',
       compare: {
         label: 'TPO macro 적합률',
         before: '0.7723',
@@ -157,7 +162,7 @@ export const gordi: Project = {
   ],
   links: [
     {
-      label: '팀 저장소 S15P11D105',
+      label: '팀 GitLab 저장소 (고르디)',
       href: 'https://lab.ssafy.com/s15-webmobile1-sub1/S15P11D105',
       access: 'ssafy',
     },
@@ -167,14 +172,23 @@ export const gordi: Project = {
     '착용컷 인물 오염 전후 예시 (발표 자료의 예시는 타사 상품 모델 사진이어서 제외)',
   ],
   slideSummary: {
-    features:
-      '상품 15,192건 정규화·검수·임베딩 파이프라인, 멀티모달 추천 API(/rank), 비동기 가상 피팅 API(/try-on) 및 블라인드 평가 웹 도구를 구현했습니다.',
-    troubleshooting:
-      '상황별 후보 부족을 TPO 24개 쿼리 평가 도구와 카탈로그 확장·태깅으로 개선(0.7723 → 0.9267)하고, VLM 지연(10.656초)을 선택적 생략 규칙과 30초 deadline으로 제어했습니다.',
-    outcome:
-      '933표 블라인드 평가로 Nano Banana 2를 선정(72.7점)했고, 15k 벡터 검색을 250ms → 25ms로 단축하며 해시 캐시로 재발행 시 임베딩 API 호출 0회를 달성했습니다.',
-    aiNote:
-      '멀티모달 임베딩·VLM 재정렬·이미지 생성 API를 연동하고, 역할 분리 프롬프트와 블라인드 평가(933표·72표)로 품질을 검증했습니다.',
+    features: [
+      { lead: '15,192건 데이터 파이프라인', text: '의류 정규화·검수·S3 업로드·임베딩 스냅샷 구축' },
+      { lead: '멀티모달 추천 (/rank)', text: '텍스트·이미지 임베딩, 규칙 점수, 선택적 VLM 재정렬 결합' },
+      { lead: '비동기 가상 피팅 (/try-on)', text: '202 접수·콜백 구조 및 블라인드 평가 웹 도구 구현' },
+    ],
+    troubleshooting: [
+      { lead: 'TPO 상황별 추천 개선 (+0.1544)', text: '24개 쿼리 평가 도구 구축 후 15k 카탈로그 확장·태깅 적용' },
+      { lead: 'VLM 지연(10.656초) 제어', text: '선택적 생략 규칙과 기본 30초 deadline 적용' },
+    ],
+    outcome: [
+      { lead: '블라인드 모델 선정', text: '7개 후보 2단계 평가로 Nano Banana 2 채택(종합 72.7점)' },
+      { lead: '검색 250ms → 25ms', text: '15k 벡터 검색 단축 및 해시 캐시로 재발행 API 호출 0회' },
+    ],
+    aiNote: [
+      { lead: '역할 분리 프롬프트', text: 'PERSON BASE·GARMENT ONLY 분리로 인물 오염 차단' },
+      { lead: '블라인드 정량 검증', text: '가상 피팅·VLM ON/OFF(72표) 블라인드 투표로 품질과 지연 비교' },
+    ],
   },
   techReasons: [
     {
@@ -191,7 +205,7 @@ export const gordi: Project = {
     },
     {
       name: 'Nano Banana 2 · S3 · MySQL',
-      reason: '7개 후보 블라인드 평가(933표)에서 종합 72.7점(2위 52.5점)으로 검증된 피팅 모델을 채택하고, 멱등 S3 업로드와 트랜잭션 DB 시드로 15,192건을 적재했습니다.',
+      reason: '7개 후보 2단계 블라인드 평가에서 1위(72.7점, 2위 52.5점)를 기록한 피팅 모델을 채택하고, 멱등 S3 업로드와 트랜잭션 DB 시드로 15,192건을 적재했습니다.',
     },
   ],
   aiUsage: {
@@ -200,8 +214,8 @@ export const gordi: Project = {
     fixed:
       '의상 사진 속 인물이 아바타를 덮어쓰던 문제를 PERSON BASE·GARMENT ONLY 역할 분리 프롬프트로 차단하고, 허용 어휘·상품 근거 검증 가드와 30초 deadline·선택적 VLM 생략 규칙을 직접 구현했습니다.',
     verified:
-      '모델명을 가린 블라인드 평가 도구(가상 피팅 933표, VLM ON/OFF 72표)와 24개 상황 쿼리별 팀 판정(1,440 → 1,680건)으로 품질과 지연 트레이드오프를 검증했습니다.',
+      '모델명을 가린 블라인드 평가 도구(2단계 이미지 비교, VLM ON/OFF 72표)와 24개 상황 쿼리별 팀 판정(1,440 → 1,680건)으로 품질과 지연 트레이드오프를 검증했습니다.',
     impact:
-      'TPO macro 적합률을 0.7723에서 0.9267로 높이고, 품질 개선과 지연 시간(VLM ON 10.656초 vs OFF 0.625초)을 데이터로 따져 선택적 호출 기준을 정립했습니다.',
+      '24개 상황 쿼리 중 20개의 적합률을 높이고, 품질 개선과 지연 시간(VLM ON 10.656초 vs OFF 0.625초)을 데이터로 따져 선택적 호출 기준을 정립했습니다.',
   },
 };

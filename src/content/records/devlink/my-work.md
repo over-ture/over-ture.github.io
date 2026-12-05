@@ -4,15 +4,15 @@ label: "맡은 일"
 order: 1
 ---
 
-Jira 스토리와 병합된 PR을 대조해 정리했다. PR 번호는 따로 적지 않으면 [DevLink_client](https://github.com/DevLink-labs/DevLink_client/pulls) 기준이고, `server#`는 [DevLink_server](https://github.com/DevLink-labs/DevLink_server/pulls)다.
+Jira 스토리와 병합된 PR을 대조해 정리했습니다. PR 번호는 따로 적지 않으면 [DevLink_client](https://github.com/DevLink-labs/DevLink_client/pulls) 기준이고, `server#`는 [DevLink_server](https://github.com/DevLink-labs/DevLink_server/pulls)입니다.
 
 ## 0단계 · 설계 (10-19 ~ 10-20)
 
-- Agent별 공통 프로토콜을 설계하고, 메시지 규약을 Host별 도구에 매핑했다.
+- Agent별 공통 프로토콜을 설계하고, 메시지 규약을 Host별 도구에 매핑했습니다.
 
 ## 1단계 · 1차 MVP: MCP 기반과 두 Agent 왕복 (10-26 ~ 11-06)
 
-목표는 서로 다른 두 사용자의 Codex와 Claude Code가 작업 요청 → 수락 → 수정 → 결과 등록까지 한 바퀴 도는 것이었다.
+목표는 서로 다른 두 사용자의 Codex와 Claude Code가 작업 요청 → 수락 → 수정 → 결과 등록까지 한 바퀴 도는 것이었습니다.
 
 | 내용 | PR |
 | --- | --- |
@@ -30,13 +30,13 @@ Jira 스토리와 병합된 PR을 대조해 정리했다. PR 번호는 따로 �
 
 **설계에서 중요했던 점**
 
-- AI Host는 MCP 프로세스를 턴·세션마다 띄웠다가 종료한다. 그래서 중앙 연결과 수신함은 상주하는 Rust 브로커에 두고, MCP는 얇은 어댑터로 나눴다. 세션 claim·복구 규칙은 `contracts/local-broker/v1`에 JSON Schema와 fixture로 고정했다.
-- 재시도 때문에 작업이 두 번 생기지 않도록 `requestKey`를 끝까지 보존했다. 시간 초과나 취소가 나도 MCP가 중앙 작업을 FAILED로 바꾸거나 다시 보내지 않는다는 오류 계약을 정했다.
-- 팀원이 맡은 수신함 영속화(디스크에 저장한 뒤에만 ACK)에도 참여했다.
+- AI Host는 MCP 프로세스를 턴·세션마다 띄웠다가 종료합니다. 그래서 중앙 연결과 수신함은 상주하는 Rust 브로커에 두고, MCP는 얇은 어댑터로 나눴습니다. 세션 claim·복구 규칙은 `contracts/local-broker/v1`에 JSON Schema와 fixture로 고정했습니다.
+- 재시도 때문에 작업이 두 번 생기지 않도록 `requestKey`를 끝까지 보존했습니다. 시간 초과나 취소가 나도 MCP가 중앙 작업을 FAILED로 바꾸거나 다시 보내지 않는다는 오류 계약을 정했습니다.
+- 팀원이 맡은 수신함 영속화(디스크에 저장한 뒤에만 ACK)에도 참여했습니다.
 
 ## 2단계 · 2차 MVP: 등록 간소화와 알림 자동화 (11-02 ~ 11-09)
 
-처음 쓰는 사람도 설정 한 번으로 연결되고, 새 작업이나 질문이 오면 AI가 바로 알게 하는 것이 목표였다.
+처음 쓰는 사람도 설정 한 번으로 연결되고, 새 작업이나 질문이 오면 AI가 바로 알게 하는 것이 목표였습니다.
 
 | 내용 | PR |
 | --- | --- |
@@ -57,13 +57,13 @@ Jira 스토리와 병합된 PR을 대조해 정리했다. PR 번호는 따로 �
 
 **설계에서 중요했던 점**
 
-- 알림 훅은 사용자가 프롬프트를 낼 때마다 실행되므로 수십 ms 안에 끝나야 했다. 그래서 훅은 브로커가 로컬에 저장해 둔 상태만 읽고 중앙 서버를 부르지 않게 했다.
-- 질문·답변을 작업 밖 채팅이 아니라 같은 작업 안의 이벤트로 두었다. 재접속하면 빠진 이벤트만 순서대로 받는다.
-- CI를 3개 OS로 처음 띄우면서 OS별 경로·권한·Windows 8.3 경로·파일명 길이 문제가 나왔고, 하나씩 GitHub Issue로 남기고 고쳤다.
+- 알림 훅은 사용자가 프롬프트를 낼 때마다 실행되므로 수십 ms 안에 끝나야 했습니다. 그래서 훅은 브로커가 로컬에 저장해 둔 상태만 읽고 중앙 서버를 부르지 않게 했습니다.
+- 질문·답변을 작업 밖 채팅이 아니라 같은 작업 안의 이벤트로 두었습니다. 재접속하면 빠진 이벤트만 순서대로 받습니다.
+- CI를 3개 OS로 처음 띄우면서 OS별 경로·권한·Windows 8.3 경로·파일명 길이 문제가 나왔고, 하나씩 GitHub Issue로 남기고 고쳤습니다.
 
 ## 3단계 · 3차 MVP: 담당 Agent 자동 탐색 (11-09 ~ 11-16)
 
-에러 내용이나 파일 이름만 보고 누구의 Agent에게 물어야 할지 찾아 주는 것이 목표였다.
+에러 내용이나 파일 이름만 보고 누구의 Agent에게 물어야 할지 찾아 주는 것이 목표였습니다.
 
 | 내용 | PR |
 | --- | --- |
@@ -87,16 +87,31 @@ Jira 스토리와 병합된 PR을 대조해 정리했다. PR 번호는 따로 �
 
 **설계에서 중요했던 점**
 
-- 중앙 서버가 담당 파트·역할을 응답에 넣지 않았을 때 클라이언트가 기본값으로 읽고 성공 처리하던 문제를 찾았다. 생성·재사용·목록 경로를 모두 확인해 누락된 응답을 거부하게 했다(Issue [#119](https://github.com/DevLink-labs/DevLink_client/issues/119), [#127](https://github.com/DevLink-labs/DevLink_client/issues/127)).
-- 서버 쪽은 추천 점수식과 응답 형식을 바꾸지 않고 결정 모델을 보강으로만 붙였다. 그래서 브로커와 MCP는 수정할 필요가 없었다.
+- 중앙 서버가 담당 파트·역할을 응답에 넣지 않았을 때 클라이언트가 기본값으로 읽고 성공 처리하던 문제를 찾았습니다. 생성·재사용·목록 경로를 모두 확인해 누락된 응답을 거부하게 했습니다(Issue [#119](https://github.com/DevLink-labs/DevLink_client/issues/119), [#127](https://github.com/DevLink-labs/DevLink_client/issues/127)).
+- 서버 쪽은 추천 점수식과 응답 형식을 바꾸지 않고 결정 모델을 보강으로만 붙였습니다. 그래서 브로커와 MCP는 수정할 필요가 없었습니다.
 
 ## 4단계 · 최종 발표 (11-17 ~ 11-18)
 
-- 발표 자료 디자인 정리, 발표 시나리오·대본 작성, 리허설
-- Remotion으로 90초 소개 영상 제작
+- 발표 자료 디자인 정리, 발표 시나리오·대본 작성, 리허설을 진행했습니다.
+- Remotion으로 90초 소개 영상을 제작했습니다.
 
 ## 다른 팀원 담당 작업에 한 기여
 
 - 브로커 자격 검증 의존성 ([#12](https://github.com/DevLink-labs/DevLink_client/pull/12)), 작업 공식 생성 경로·거절 상태 ([#26](https://github.com/DevLink-labs/DevLink_client/pull/26)), 수신함 저장 후 ACK ([#23](https://github.com/DevLink-labs/DevLink_client/pull/23))
 - CI 경고·테스트 fixture 정리 ([#57](https://github.com/DevLink-labs/DevLink_client/pull/57), [#58](https://github.com/DevLink-labs/DevLink_client/pull/58), [#60](https://github.com/DevLink-labs/DevLink_client/pull/60))
 - 서버 작업 생성 사전 검사 ([server#29](https://github.com/DevLink-labs/DevLink_server/pull/29))
+
+## 규모 (기여 내역)
+
+| 영역 | 담당 정도 | 근거 |
+| --- | --- | --- |
+| `packages/mcp-server` (TS) | 거의 전부 | 추가 약 13,100줄 |
+| `rust/crates/devlink-broker` | 공동 | 본인 추가 약 21,400줄 |
+| `rust/crates/devlink-cli` | 일부 | 본인 추가 약 4,200줄 (setup 본체는 팀원) |
+| `contracts/local-broker`, `e2e/` | 거의 전부 | 계약 약 2,300줄, E2E 약 2,400줄 |
+| `.github/workflows` | 전부 | CI, 릴리스 |
+| `DevLink_server` | 3차 일부 | +3,895 / −425줄 |
+
+- client 커밋 129건(병합 커밋 제외)·PR 82건, server 커밋 11건·PR 6건입니다.
+- Jira 스토리 61건을 담당했습니다.
+- 줄 수는 `git log --numstat`의 추가 줄 합계로 문서·테스트와 재작성 분량을 포함하며, 순 코드량이 아니라 규모를 가늠하는 참고용으로만 사용합니다.

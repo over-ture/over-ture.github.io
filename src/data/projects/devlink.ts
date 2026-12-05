@@ -3,14 +3,15 @@ import { recommendChart, timeChart } from '../charts/devlink';
 
 export const devlink: Project = {
   slug: 'devlink',
-  order: 3,
+  order: 1,
   featured: true,
   title: 'DevLink',
   tagline: 'AI 코딩 도구의 Agent끼리 일을 주고받게 하는 협업 도구',
   summary:
     '각자 쓰는 AI 코딩 도구(Codex, Claude Code)를 MCP로 팀 서버에 연결해, 개발자의 AI Agent끼리 작업을 요청하고 질문·답변을 주고받게 합니다. 팀장과 최종 발표를 맡았고 client의 AI/MCP 파트를 구현했습니다.',
   period: '2026-10-19 ~ 11-18',
-  course: 'SSAFY 15기 자율 프로젝트 (오픈소스, MIT)',
+  course: 'SSAFY 15기 팀 프로젝트 · 오픈소스 AI 협업 도구 (MIT)',
+  award: '삼성전자 우수상',
   team: '6인',
   role: '팀장 · 최종 발표자 · client AI/MCP 파트',
   scope: [
@@ -54,7 +55,7 @@ export const devlink: Project = {
     diagram: [
       'AI Host (Codex / Claude Code)',
       '   │  MCP stdio (JSON-RPC)',
-      '로컬 MCP 서버 ─ TypeScript, Node 24               ← 대부분 직접 작성 (MCP 도구 16종)',
+      '로컬 MCP 서버 ─ TypeScript, Node 24               ← 대부분 직접 작성',
       '   │  127.0.0.1 HTTP + localToken',
       '로컬 브로커·CLI ─ Rust 단일 실행 파일              ← 팀원과 공동 구현',
       '   │  REST + WebSocket',
@@ -104,7 +105,7 @@ export const devlink: Project = {
       action:
         '미매칭 명시 태그만 경량 결정 모델에 질의하고, 1.5초 초과 시 토큰 점수로 폴백했습니다.',
       result:
-        '평가 세트 19/39 → 39/39, 253건 벤치마크 108 → 243으로 개선했습니다(중앙 지연 +0.65초).',
+        '초기 평가 세트 39건을 모두 맞혔고, 확장 253건 벤치마크도 108 → 243건으로 개선했습니다(중앙 지연 +0.65초).',
       compare: {
         label: '담당 Agent 추천 정답',
         before: '19 / 39',
@@ -130,7 +131,7 @@ export const devlink: Project = {
   results: [
     { value: '108 → 243', label: '역할 태그 판정 정답', basis: '직접 만든 사례 253건' },
     { value: '83초 → 3~5초', label: 'Windows Codex의 다음 턴 대기', basis: '소유 프로세스 PID·시작 시각으로 죽은 세션 즉시 회수' },
-    { value: '1.6~1.7초 → 36~39ms', label: '프롬프트 훅 지연', basis: 'PowerShell 호출을 Win32 보안 API로 전환' },
+    { value: '1.6~1.7초 → 36~39ms', label: '프롬프트 훅 지연', basis: 'PowerShell 호출을 Win32 보안 API로 전환 (3,680개 조합 대조 검증)' },
     { value: '19분 → 1.5분', label: 'Rust 전체 테스트 시간', basis: 'cargo-nextest 전환' },
     { value: '129건 · 82건', label: 'client 커밋 · PR', basis: '병합 커밋 제외, server 커밋 11건, PR 6건' },
     { value: '61건', label: '담당한 Jira 스토리', basis: '세 번의 MVP 단계에 걸쳐 진행' },
@@ -140,29 +141,41 @@ export const devlink: Project = {
     '추천 평가 수치는 직접 만든 사례로 측정한 값이며, 실제 팀 데이터로는 측정하지 않았습니다.',
     '전후 수치는 각 PR에 남긴 측정값입니다.',
   ],
+  retro: [
+    '세션마다 실행·종료되는 MCP 어댑터와 PC에 상주하는 Rust 브로커를 JSON Schema 계약으로 분리하면서, 서로 다른 AI 코딩 도구(Codex·Claude Code)와 3개 OS 환경을 안정적으로 다루는 시스템 설계 역량을 키웠습니다.',
+    'Windows 환경에서 좀비 세션과 PowerShell 훅 지연을 OS API 수준으로 추적해 3,680개 조합 대조 테스트로 검증했고, 앞으로는 직접 만든 평가 세트(39건·253건)를 넘어 실제 팀 작업 로그 기반 추천 품질 검증까지 확장할 계획입니다.',
+  ],
   links: [
     { label: 'DevLink_client', href: 'https://github.com/DevLink-labs/DevLink_client', access: 'public' },
     { label: 'DevLink_server', href: 'https://github.com/DevLink-labs/DevLink_server', access: 'public' },
     { label: 'DevLink_frontend', href: 'https://github.com/DevLink-labs/DevLink_frontend', access: 'public' },
   ],
   todo: [
-    '회고 문안',
     'Gemma 4 12B 요약 파인튜닝을 실을지 결정 (2026-11-26 기준 정답 데이터 구축 단계, 학습 전)',
   ],
   slideSummary: {
-    features:
-      'MCP 서버 도구 16종(TypeScript·zod) 및 Agent 지침, Rust 로컬 브로커 공동 구현, 담당 Agent 추천 결정 모델 및 OpenRouter·vLLM 호출 경로를 구축했습니다.',
-    troubleshooting:
-      '한영·동의어 태그 매칭 누락을 경량 결정 모델 보강으로 개선(19/39 → 39/39, 108 → 243)하고, vLLM HTTP 400 거절 원인을 h2c 헤더로 특정해 HTTP/1.1 고정으로 해결했습니다.',
-    outcome:
-      'Windows Codex 다음 턴 대기 83초 → 3~5초, 프롬프트 훅 1.6~1.7초 → 36~39ms 단축을 달성했고, 3개 OS CI와 Playwright E2E를 구축했습니다.',
-    aiNote:
-      '경량 결정 모델(OpenRouter)과 셀프 호스팅 vLLM 경로를 구현하고, 타 회사 모델 독립 판정 일치 사례 253건과 실제 Codex·Claude Code 왕복으로 검증했습니다.',
+    features: [
+      { lead: '로컬 MCP 서버 구현', text: 'TypeScript·zod 단일 스키마 검증 및 Agent 지침 작성' },
+      { lead: 'Rust 로컬 브로커 공동 구현', text: '상주 프로세스로 중앙 WebSocket·수신함 유지' },
+      { lead: '추천 · LLM 호출 경로', text: '담당 Agent 경량 결정 모델 및 OpenRouter·vLLM 경로 연동' },
+    ],
+    troubleshooting: [
+      { lead: '한영·동의어 추천 보강', text: '미매칭 명시 태그만 결정 모델에 질의 · 253건 벤치마크 108 → 243' },
+      { lead: 'vLLM HTTP 400 거절 해결', text: 'h2c 업그레이드 헤더 원인 특정 후 HTTP/1.1 고정' },
+    ],
+    outcome: [
+      { lead: '좀비 세션 회수 · 훅 가속', text: 'Windows Codex 죽은 MCP 세션 즉시 회수 및 프롬프트 훅 36~39ms 단축' },
+      { lead: '릴리스 검증 · 기여도', text: '3개 OS CI·E2E 구축, client 커밋 129건·PR 82건(server PR 6건)' },
+    ],
+    aiNote: [
+      { lead: '하이브리드 · 셀프 호스팅', text: '경량 결정 모델(OpenRouter)과 자체 H200 vLLM 경로 병행' },
+      { lead: '교차 · 실사용 검증', text: '타사 모델 독립 판정 일치 253건 및 Codex·Claude Code 왕복 확인' },
+    ],
   },
   techReasons: [
     {
       name: 'TypeScript · MCP SDK · zod',
-      reason: '공식 MCP SDK 생태계를 활용해 도구 16종을 구현하고, zod 스키마 하나로 런타임 검증·타입·JSON Schema 계약 파일까지 일치시키기 위해 선택했습니다.',
+      reason: '공식 MCP SDK 생태계로 로컬 MCP 서버를 구현하고, zod 스키마 하나로 런타임 검증·타입·JSON Schema 계약 파일까지 일치시키기 위해 선택했습니다.',
     },
     {
       name: 'Rust · tokio · Win32/OS API',
@@ -183,7 +196,7 @@ export const devlink: Project = {
     fixed:
       '기존 점수식을 대체하지 않고 토큰 미매칭 태그에만 모델 질의를 제한했으며, 1.5초 폴백·DB 트랜잭션 분리·vLLM h2c 헤더 이슈(HTTP/1.1 고정)를 직접 수정했습니다.',
     verified:
-      '타 회사 모델의 독립 판정과 일치한 사례만 채점에 쓴 253건 벤치마크(108 → 243)와 39건 평가 세트(19/39 → 39/39), 실제 Codex·Claude Code 왕복 및 Playwright E2E로 검증했습니다.',
+      '타사 모델과 독립 판정이 일치한 사례만 채점하는 교차 검증 절차(253건 벤치마크)와 실제 Codex·Claude Code 왕복, Playwright E2E로 확인했습니다.',
     impact:
       '추가 지연을 중앙값 약 0.65초 이내로 억제하면서 추천 정확도를 크게 높였고, 외부 LLM 없는 셀프 호스팅 경로까지 완성했습니다.',
   },

@@ -42,8 +42,7 @@ const { github, email } = profile.links;
           <a href={url('/#about-me')}>소개</a>
           <a href={url('/#skills')}>기술</a>
           <a href={url('/#projects')}>프로젝트</a>
-          <a href={url('/#thank-you')}>마무리</a>
-          <a href={url('/about/')}>About</a>
+          <a href={url('/#thank-you')}>연락처</a>
         </nav>
       </div>
     </header>
@@ -56,7 +55,7 @@ const { github, email } = profile.links;
         <ul>
           {github && <li><a href={github}>GitHub</a></li>}
           {email && <li><a href={'mailto:' + email}>{email}</a></li>}
-          <li><a href={url('/about/')}>About</a></li>
+          <li><a href={url('/#cover')}>맨 위로</a></li>
         </ul>
       </div>
     </footer>

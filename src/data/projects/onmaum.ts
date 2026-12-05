@@ -2,14 +2,14 @@ import type { Project } from '../types';
 
 export const onmaum: Project = {
   slug: 'onmaum',
-  order: 1,
+  order: 2,
   featured: true,
   title: 'On:마음',
   tagline: '분전반 전력 한 곳에서 가전 사용을 읽어 내는 안심 알림',
   summary:
     '홀로 사는 어르신 가구의 가전 전력 사용이 평소와 다를 때 담당 복지사와 대상자에게 알리는 서비스입니다. 분전반 전력 한 지점에서 가전 6종의 ON/OFF를 추정하는 NILM 모델과, 해당 모델을 서비스에 연동하는 역할을 맡았습니다.',
   period: '2026-08-21 ~ 09-28',
-  course: 'SSAFY 15기 특화 프로젝트 (빅데이터 분산)',
+  course: 'SSAFY 15기 팀 프로젝트 · 빅데이터 분산 / AI 모델링',
   team: '6인',
   role: 'AI팀장 · AI 파트 단독',
   scope: [
@@ -22,14 +22,14 @@ export const onmaum: Project = {
   stack: ['Python', 'PyTorch', 'H200 · BF16', 'TCN · GRU · LSTM · Transformer', 'Kafka', 'MQTT', 'PostgreSQL', 'Docker'],
   headline: [
     {
-      value: '0.712 / 0.332',
-      label: '같은 집 / 처음 보는 집 이벤트 재현율',
-      basis: '같은 test 이벤트 674개, 1:1 매칭 채점',
-    },
-    {
       value: '0.680 → 0.942',
       label: '정답 재정의 후 전자레인지 원천 일치도',
       basis: '50W 문턱 → 5W 문턱',
+    },
+    {
+      value: '71.2% / 33.2%',
+      label: '같은 집 / 새 집 이벤트 재현율',
+      basis: 'test 이벤트 674개, 1:1 매칭 채점',
     },
     {
       value: '30 / 30',
@@ -37,6 +37,11 @@ export const onmaum: Project = {
       basis: '선택 6장면 × 5조건, 정확도가 아닌 재현성 확인',
     },
   ],
+  thumb: {
+    src: '/images/onmaum/alert-thumb.webp',
+    alt: '위험 감지 시 담당자 대시보드에 알림이 뜨는 화면',
+    caption: '위험 감지 알림 화면 정적 썸네일',
+  },
   hero: {
     src: '/images/onmaum/service_risk_alert.gif',
     alt: '위험 감지 시 담당자 대시보드에 알림이 뜨는 화면',
@@ -100,7 +105,7 @@ export const onmaum: Project = {
       action:
         '재학습 없이 1:1 매칭으로 재채점하고, 분모·집단 표기 규칙을 세웠습니다.',
       result:
-        '재현율 71.2%(480/674)·정밀도 65.7%로 정정해 원자료 재현성을 확보했습니다.',
+        '이벤트 480/674 일치·정밀도 65.7%로 정정해 원자료 재현성을 확보했습니다.',
       compare: {
         label: '보고한 수치',
         before: '96.0%',
@@ -141,7 +146,7 @@ export const onmaum: Project = {
     {
       src: '/images/onmaum/fig02_same_vs_new_house.png',
       alt: '같은 집과 처음 보는 집의 재현율 비교 그래프',
-      caption: '같은 674개 test 이벤트를 1:1로 매칭해 채점한 결과입니다. 같은 집 0.712, 처음 보는 집 0.332입니다.',
+      caption: '같은 674개 test 이벤트를 1:1로 매칭해 채점한 같은 집과 처음 보는 집의 재현율 비교입니다.',
     },
     {
       src: '/images/onmaum/fig04_b3_54models.png',
@@ -160,7 +165,7 @@ export const onmaum: Project = {
   ],
   links: [
     {
-      label: '팀 저장소 S15P21D201',
+      label: '팀 GitLab 저장소 (On:마음)',
       href: 'https://lab.ssafy.com/s15-bigdata-dist-sub1/S15P21D201',
       access: 'ssafy',
     },
@@ -169,14 +174,23 @@ export const onmaum: Project = {
     '정답 재정의 전후를 보여 주는 그림 (선택)',
   ],
   slideSummary: {
-    features:
-      'AI Hub 521GB 데이터 파이프라인·가구 단위 분할, 4구조·공개 모델 포함 약 490 run 학습 비교, Kafka 분석 서비스용 실제 체크포인트 추론 경로를 구현했습니다.',
-    troubleshooting:
-      '중복 매칭·분모 오류로 96%로 보고된 결과를 1:1 매칭으로 71.2%로 정정하고, 50W 문턱 라벨을 10W/5W로 재정의해 전자레인지 원천 일치도를 0.680 → 0.942로 개선했습니다.',
-    outcome:
-      '선택 6장면 30/30 재현 및 GPU 추론 4.11배 개선을 달성했고, 처음 보는 집 일반화 한계(0.332)까지 수치로 정리해 원자료 기반 검증 원칙을 세웠습니다.',
-    aiNote:
-      '지시 패키지로 실험 스크립트 구현을 위임하고, 외부 모델의 원자료 독립 재계산과 16,764시점 디코더 일치 검사로 검증했습니다.',
+    features: [
+      { lead: '521GB 데이터 파이프라인', text: 'AI Hub 원천 스트리밍 수집 및 95가구 단위 분할' },
+      { lead: '약 490 run 학습 비교', text: '4구조(TCN·GRU·LSTM·Transformer)·공개 모델 동일 조건 재학습' },
+      { lead: '실시간 추론 연동', text: 'Kafka 분석 서비스용 실제 체크포인트 추론 경로 구현' },
+    ],
+    troubleshooting: [
+      { lead: '과대 보고 채점(96%) 정정', text: '중복 매칭·분모 오류를 바로잡고 1:1 매칭(480/674)으로 재채점' },
+      { lead: '0.680 → 0.942 일치도 개선', text: '50W 문턱 라벨을 10W/5W로 재정의(전자레인지 기준)' },
+    ],
+    outcome: [
+      { lead: '30/30 재현 · 추론 4.11배', text: '선택 6장면 재실행 일치 및 GPU 추론 속도 개선' },
+      { lead: '일반화 한계 수치화', text: '처음 보는 집 재현율(33.2%)까지 원자료 기준으로 기록' },
+    ],
+    aiNote: [
+      { lead: '실험 스크립트 위임', text: '지시 패키지로 반복 학습·평가 코드 작성 효율화' },
+      { lead: '독립 재계산 검증', text: '외부 모델 원자료 재계산 및 16,764시점 디코더 일치 확인' },
+    ],
   },
   techReasons: [
     {
@@ -193,17 +207,17 @@ export const onmaum: Project = {
     },
     {
       name: 'PostgreSQL (Advisory Lock · Outbox)',
-      reason: '별도 브로커 추가 없이 가구 단위 동시 처리 잠금과 상태·위험 이벤트 발행 일관성을 서비스 DB로 보장하기 위해 적용했습니다.',
+      reason: '별도 인프라 추가 없이 가구 단위 동시 처리 잠금과 상태·위험 이벤트 발행 일관성을 서비스 DB로 보장하기 위해 적용했습니다.',
     },
   ],
   aiUsage: {
     where:
       'JupyterHub 기반 원격 H200 환경에서 실험 스크립트 작성·반복 실행을 AI 코딩 에이전트에 위임하고, 외부 LLM 검토자에게 원자료 기준 독립 재계산을 의뢰했습니다.',
     fixed:
-      '중복 매칭으로 96%로 보고된 채점 로직을 1:1 매칭(71.2%)으로 직접 수정하고, 50W 문턱 라벨을 10W/5W로 재정의했으며, 팀원 Gold 데이터와 966쌍을 대조해 17/20가구 split 누출을 제거했습니다.',
+      '중복 매칭으로 96%로 보고된 채점 로직을 1:1 매칭으로 직접 수정하고, 50W 문턱 라벨을 10W/5W로 재정의했으며, 팀원 Gold 데이터와 966쌍을 대조해 17/20가구 split 충돌을 사전에 발견하고 기존 분할(split_manifest_full.json)로 재선정하도록 공유했습니다.',
     verified:
       '잠긴 test 20가구는 1회만 평가하고, 658,022,400초 라벨 대조 불일치 0건, Python·Java 디코더 16,764시점 일치 및 선택 6장면 30/30 재현성으로 결과를 확인했습니다.',
     impact:
-      '약 490 run의 동일 기준선 비교와 추론 속도 4.11배(결과 수치 완전 일치) 최적화를 완수하고, 처음 보는 집 일반화 한계(0.332)까지 투명하게 정리했습니다.',
+      '약 490 run의 동일 기준선 비교와 추론 속도 4.11배(결과 수치 완전 일치) 최적화를 완수하고, 처음 보는 집 일반화 한계(33.2%)까지 투명하게 정리했습니다.',
   },
 };

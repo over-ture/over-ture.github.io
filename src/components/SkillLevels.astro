@@ -24,7 +24,10 @@ const hasNotes = showNotes && items.some((item) => Boolean(item.note));
             const max = item.max ?? 5;
             return (
               <li class="skill-row" data-unfold style={`--i: ${Math.min(idx, 5)}`}>
-                <span class="skill-name">{item.name}</span>
+                <div class="skill-name-col">
+                  {item.category && <span class="skill-cat">{item.category}</span>}
+                  <span class="skill-name">{item.name}</span>
+                </div>
                 <span class="skill-rating">
                   <span class="skill-dots" aria-hidden="true">
                     {Array.from({ length: max }, (_, i) => (
