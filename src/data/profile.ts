@@ -49,13 +49,8 @@ export const profile = {
       note: '신소재공학부 금속소재공학 전공',
     },
   ] as { period: string; title: string; note?: string }[],
-  awards: [
-    {
-      period: '2026.12.02',
-      title: '삼성 청년 SW·AI 아카데미 자율프로젝트 우수상',
-      note: '삼성전자 · 오픈소스 AI Agent 협업 도구 DevLink (팀장 · 최종 발표자)',
-    },
-  ] as { period: string; title: string; note?: string }[],
+  /** DevLink 수상은 확정됐지만 수상 주체·상 이름 발표 전이라 비워 둔다. 확정되면 다시 적는다 */
+  awards: [] as { period: string; title: string; note?: string }[],
   certificates: [
     {
       period: '2023.10.06',
@@ -67,16 +62,12 @@ export const profile = {
   /** 아직 받지 못한 정보. 개발 서버에서만 보인다 */
   todo: [
     '지원 직무에 맞춘 슬로건 확정 (후보 3개는 뼈대 문서 참고)',
+    'DevLink 수상 주체·상 이름 확정 후 수상 표기 복원 (profile.ts의 awards·heroStats, devlink.ts의 award)',
   ],
 };
 
 /** 홈 상단의 숫자 띠 */
 export const heroStats: Metric[] = [
-  {
-    value: '우수상',
-    label: '삼성전자 자율프로젝트 수상',
-    basis: 'DevLink · 팀장 · 2026.12',
-  },
   {
     value: '약 490 run',
     label: '동일 기준 모델 학습·비교',

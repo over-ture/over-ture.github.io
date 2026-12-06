@@ -2071,7 +2071,7 @@ code {
 
 .cover-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--stats, 4), minmax(0, 1fr));
   margin-top: clamp(32px, 5vw, 48px);
   border-top: 1.5px solid var(--ink);
   border-bottom: 1px solid var(--rule);
@@ -3409,6 +3409,11 @@ code {
 
   .cover-stats .metric:nth-child(n + 3) {
     border-top: 1px solid var(--rule);
+  }
+
+  /* 항목 수가 홀수면 마지막 항목이 한 줄을 다 쓴다 */
+  .cover-stats .metric:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .kpi-strip .metric {

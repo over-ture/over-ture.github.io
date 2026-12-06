@@ -11,7 +11,7 @@ export const devlink: Project = {
     '각자 쓰는 AI 코딩 도구(Codex, Claude Code)를 MCP로 팀 서버에 연결해, 개발자의 AI Agent끼리 작업을 요청하고 질문·답변을 주고받게 합니다. 팀장과 최종 발표를 맡았고 client의 AI/MCP 파트를 구현했습니다.',
   period: '2026-10-19 ~ 11-18',
   course: 'SSAFY 15기 팀 프로젝트 · 오픈소스 AI 협업 도구 (MIT)',
-  award: '삼성전자 우수상',
+  // award: 수상 주체·상 이름 확정 후 다시 적는다
   team: '6인',
   role: '팀장 · 최종 발표자 · client AI/MCP 파트',
   scope: [

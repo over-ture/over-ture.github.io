@@ -14,11 +14,12 @@ const tail = at >= 0 ? slogan.slice(at + sloganHighlight.length) : '';
 const pad = (n: number) => String(n).padStart(2, '0');
 
 const history = [
-  { title: '학력 · 교육', items: profile.education },
-  { title: '수상', items: profile.awards },
-  { title: '자격증', items: profile.certificates },
+  { title: '학력 · 교육', short: '학력', items: profile.education },
+  { title: '수상', short: '수상', items: profile.awards },
+  { title: '자격증', short: '자격', items: profile.certificates },
 ].filter((group) => group.items.length > 0);
-const historyTitle = history.length > 1 ? '학력 · 수상 · 자격' : (history[0]?.title ?? '학력 · 교육');
+const historyTitle =
+  history.length > 1 ? history.map((group) => group.short).join(' · ') : (history[0]?.title ?? '학력 · 교육');
 const historyEyebrow =
   profile.awards.length > 0 || profile.certificates.length > 0
     ? '04 · BACKGROUND'
@@ -75,7 +76,7 @@ const deckItems = [
           {links.opensource && <a class="btn" href={links.opensource} rel="noopener" target="_blank">DevLink 오픈소스 ↗</a>}
           {links.email && <a class="btn" href={`mailto:${links.email}`}>이메일</a>}
         </div>
-        <div class="cover-stats" aria-label="주요 성과 요약">
+        <div class="cover-stats" style={`--stats: ${heroStats.length}`} aria-label="주요 성과 요약">
           {heroStats.map((m) => <Metric {...m} />)}
         </div>
       </div>
