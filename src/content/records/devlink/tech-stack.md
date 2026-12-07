@@ -21,13 +21,13 @@ Codex와 Claude Code가 같은 MCP 도구 16종으로 작업을 주고받습니�
 | 탐색·맥락 | `find_agent`, `get_team_context`, `get_updates` |
 | 연결·관리 | `register_agent`, `update_agent`, `list_agents`, `get_my_context`, `get_connection_status`, `devlink_ping` |
 
-Host별 차이는 도구 설명과 Host별 지침 문서로 흡수했습니다. 실제 Codex·Claude Code를 띄워 도구 목록과 업무 왕복을 확인하는 검증 스크립트를 유지했습니다. 팀이 도구를 통일할 필요가 없고, MCP를 지원하는 Host라면 새로 붙일 수 있습니다.
+도구별 차이는 도구 설명과 에이전트 동작 지침 문서로 흡수하고 실제 Codex와 Claude Code를 띄워 도구 목록과 작업 왕복을 확인하는 검증 스크립트를 유지했기 때문에, 팀원들이 쓰던 도구를 통일할 필요 없이 표준 MCP를 지원하는 도구라면 그대로 붙일 수 있습니다.
 
-### 2. 짧게 사는 MCP와 상주 브로커의 분리 — 내 작업(MCP·계약) + 공동(브로커)
+### 2. 짧게 사는 MCP와 상주 브로커의 분리 — 내 작업(MCP·규격) + 공동(브로커)
 
-Host는 MCP 프로세스를 턴·세션마다 새로 띄우거나 강제로 종료합니다. MCP가 중앙 WebSocket을 직접 들고 있으면 턴마다 연결이 끊기고, 그사이 온 작업을 놓칩니다.
+AI 코딩 도구는 MCP 프로세스를 턴이나 세션마다 새로 띄웠다가 강제로 종료하기 때문에, MCP가 중앙 WebSocket 연결을 직접 쥐고 있으면 턴이 바뀔 때마다 연결이 끊기고 그사이 도착한 작업을 놓치게 됩니다.
 
-그래서 중앙 연결, 수신함, Git 수집, 세션 중재는 상주하는 Rust 브로커가 맡고 MCP는 얇은 어댑터로 두었습니다. 둘 사이의 HTTP·세션 규칙은 `contracts/local-broker/v1`에 JSON Schema와 fixture로 고정했습니다. MCP 빌드가 zod 스키마에서 계약 파일을 다시 만들고, 저장된 계약과 다르면 실패합니다. TypeScript와 Rust가 따로 바뀌어도 계약이 어긋나면 CI에서 바로 드러납니다.
+그래서 중앙 서버 연결과 수신함, Git 이력 수집, 세션 중재는 PC에 상주하는 Rust 브로커에 맡기고 MCP 서버는 가벼운 어댑터로 두었습니다. 둘 사이의 HTTP·세션 규칙은 `contracts/local-broker/v1`에 JSON Schema와 fixture로 고정해 두어, MCP 빌드 때 zod 스키마에서 다시 뽑은 규격이 저장된 파일과 조금이라도 어긋나면 TypeScript와 Rust를 따로 고치더라도 CI에서 바로 잡히도록 만들었습니다.
 
 ### 3. 작업을 잃거나 두 번 만들지 않는 전달 — 공동
 
@@ -47,7 +47,7 @@ Kafka·RabbitMQ·Redis 같은 별도 인프라 없이 PostgreSQL과 로컬 디�
 
 ### 5. 프롬프트 훅 알림 — 내 작업
 
-사용자가 프롬프트를 낼 때마다 `devlink updates-hook`이 돌아 새 작업·질문·상태 변화를 AI 문맥에 넣습니다. 훅 설치는 `devlink hooks install / status / uninstall`로 진행합니다. 훅은 로컬 상태만 읽고 중앙을 부르지 않아 약 38ms 안에 끝납니다. 늦게 도착한 낮은 버전 이벤트가 상태를 되돌리지 않게 했습니다.
+사용자가 프롬프트를 입력할 때마다 `devlink updates-hook`이 돌아 새로 도착한 작업·질문·상태 변화를 에이전트 문맥에 넣어 주며, 설치와 상태 확인은 `devlink hooks install / status / uninstall`로 관리합니다. 훅이 중앙 서버를 부르지 않고 브로커가 로컬에 적어 둔 상태만 읽도록 만들어 약 38ms 안에 끝나며, 뒤늦게 도착한 이전 버전 이벤트가 현재 상태를 덮어쓰지 않도록 막았습니다.
 
 ### 6. 로컬 보안 — 내 작업(ACL) + 공동
 
@@ -56,9 +56,9 @@ Kafka·RabbitMQ·Redis 같은 별도 인프라 없이 PostgreSQL과 로컬 디�
 - 로그에는 설정 필드 이름만 남기고 토큰·입력값은 남기지 않습니다.
 - 권한 확인은 PowerShell 대신 Win32 API로 처리합니다([문제 해결 2](../troubleshooting/#2-파일-권한-검사-한-번에-powershell이-뜨던-문제)).
 
-### 7. 죽은 MCP 세션 즉시 회수 — 내 작업
+### 7. 강제 종료된 MCP 세션 즉시 회수 — 내 작업
 
-세션 claim 때 MCP의 PID와 프로세스 시작 시각을 등록하고, 브로커가 OS API로 생존을 확인합니다. 소유 프로세스가 죽었으면 lease를 기다리지 않고 바로 회수합니다. 대기 83초 → 3~5초([문제 해결 1](../troubleshooting/#1-windows-codex에서-다음-턴이-83초씩-멈추던-문제)).
+세션을 잡을 때 MCP 서버의 PID와 프로세스 시작 시각을 함께 등록해 두고 브로커가 OS API로 생존 여부를 직접 대조하도록 고쳐, 소유 프로세스가 강제 종료됐으면 90초 lease 만료를 기다리지 않고 바로 비워 주게 했습니다(다음 턴 대기 78~86초 → 3~5초, [문제 해결 1](../troubleshooting/#1-windows-codex에서-다음-턴이-83초씩-멈추던-문제)).
 
 ### 8. 담당 Agent 추천 — 팀원(점수식·AST) + 내 작업(결정 모델·MCP 중계)
 

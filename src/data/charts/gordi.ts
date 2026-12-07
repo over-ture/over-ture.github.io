@@ -6,8 +6,8 @@ import type { BarsChart, DumbbellChart, SegmentsChart } from '../types';
  */
 export const tpoChart: DumbbellChart = {
   kind: 'dumbbell',
-  title: '상황(TPO) 쿼리별 적합률, 카탈로그 확장 전후',
-  note: '24개 쿼리 × 추천 10건을 팀원이 FIT / UNFIT로 판정했습니다. 20개는 올랐고 4개는 내렸으며, 가로축은 0.4에서 시작합니다.',
+  title: '상황(TPO) 쿼리별 적합률, 상품 데이터 확장 전후',
+  note: '24개 상황 쿼리마다 추천 10건씩 팀원이 FIT / UNFIT으로 판정했으며, 20개 상황이 오르고 4개는 소폭 내려갔습니다(가로축 0.4부터 시작).',
   beforeLabel: '이전 (1,991건, 6명)',
   afterLabel: '이후 (15,192건, 7명)',
   min: 0.4,

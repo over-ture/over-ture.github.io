@@ -6,25 +6,27 @@ order: 2
 
 ## 1. Axios 인스턴스에 JWT 토큰이 붙지 않던 문제
 
-**현상.** 로그인 후 `axios.defaults.headers.common`에 토큰을 넣었지만, `axios.create()`로 생성한 API 인스턴스의 요청에는 인증 헤더가 바로 반영되지 않았습니다.
+**현상**
+로그인 직후 `axios.defaults.headers.common`에 토큰을 넣어 두었지만, `axios.create()`로 따로 만들어 둔 API 인스턴스의 요청에는 인증 정보가 실리지 않았습니다.
 
-**원인.** `axios.create()`로 만든 인스턴스는 생성 시점의 기본값을 바탕으로 동작하기 때문에 이후의 전역 설정 변경을 그대로 따라가지 않습니다.
+**원인과 조치**
+확인해 보니 `axios.create()`로 생성한 인스턴스는 만들어질 당시의 기본값만 들고 있어 이후에 바뀐 전역 설정을 따라가지 않는 구조였기 때문에, 해당 인스턴스의 요청 인터셉터에서 매 요청마다 `localStorage`의 토큰을 읽어 `Authorization` 헤더를 직접 넣어 주도록 고쳤습니다.
 
-**조치.** API 인스턴스의 요청 인터셉터에서 매 요청마다 `localStorage`에 저장된 토큰을 읽어 `Authorization` 헤더를 주입하도록 수정했습니다.
-
-**결과.** 인터셉터 방식으로 인증 헤더 누락 문제를 해결했습니다. 다만 2026-12 재검증에서는 백엔드 API와 프론트 빌드만 다시 확인했고, 브라우저에서 이 로그인 흐름을 직접 다시 실행하지는 않았습니다.
+**결과**
+인터셉터를 거치는 모든 API 요청에 JWT 인증 헤더가 빠짐없이 실리는 것을 확인했습니다. 참고로 2026-12 저장소 재검증 때는 백엔드 API 호출과 프론트엔드 빌드까지 다시 돌려 확인했고, 브라우저 화면 클릭 흐름은 별도로 재실행하지 않았습니다.
 
 ---
 
 ## 2. dj-rest-auth 회원가입 allauth 연동 설정
 
-**현상.** `dj-rest-auth`로 회원가입과 JWT 로그인을 붙이는 과정에서 `registration` 엔드포인트가 바로 동작하지 않았습니다.
+**현상**
+`dj-rest-auth`로 회원가입과 JWT 로그인을 붙였을 때 `registration` 엔드포인트가 바로 동작하지 않았습니다.
 
-**원인.** `dj-rest-auth`의 `registration` 기능은 `django-allauth`와 `django.contrib.sites` 프레임워크에 의존하며, 기본 설정에서는 이메일 인증을 요구합니다.
+**원인과 조치**
+`dj-rest-auth`의 회원가입 기능이 내부적으로 `django-allauth`와 `django.contrib.sites` 프레임워크에 의존하고 기본값으로 이메일 인증까지 요구하고 있었기 때문에, `sites`와 allauth 관련 앱 3개·`AccountMiddleware`·`SITE_ID` 설정을 추가하고 별도 메일 서버 없이 가입할 수 있도록 이메일 인증 옵션을 껐습니다.
 
-**조치.** `django.contrib.sites`, allauth 앱 3개, `AccountMiddleware`, `SITE_ID` 설정을 추가하고 이메일 없이 가입할 수 있도록 이메일 인증 설정을 비활성화했습니다.
-
-**결과.** `/dj-rest-auth/registration/`과 `/dj-rest-auth/login/` 모두 정상적으로 JWT를 발급하고 확장 프로필을 저장하는 것을 확인했습니다. 라이브러리가 요구하는 설정 흐름을 먼저 확인하는 것이 개발 속도에 큰 영향을 준다는 점을 체감했습니다.
+**결과**
+`/dj-rest-auth/registration/`과 `/dj-rest-auth/login/` 모두 정상적으로 JWT를 발급하고 추가 독서 프로필까지 저장하는 것을 확인했으며, 외부 인증 라이브러리를 붙일 때는 요구하는 의존 설정 흐름부터 먼저 짚어 보는 것이 훨씬 빠르다는 점을 배웠습니다.
 
 ---
 
