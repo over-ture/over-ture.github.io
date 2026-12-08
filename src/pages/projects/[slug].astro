@@ -33,7 +33,6 @@ interface Props {
 }
 
 const { project: p, variant, coreIndex, prev, next } = Astro.props;
-const code = variant === 'sub' ? 'SUB PROJECT' : `PROJECT ${String(coreIndex + 1).padStart(2, '0')}`;
 
 // 이 프로젝트의 상세 기록 (src/content/records/<slug>/*.md)
 const records = (await getCollection('records'))
@@ -41,16 +40,12 @@ const records = (await getCollection('records'))
   .sort((a, b) => a.data.order - b.data.order)
   .map((e) => ({ doc: e.id.split('/')[1], label: e.data.label, title: e.data.title }));
 
-const hasLinks = p.links.length > 0 || records.length > 0;
-const linksNo = p.aiUsage ? '06' : '05';
-
 const deckItems = [
-  { id: 'summary', label: '01 · 한 장 요약' },
-  { id: 'architecture', label: '02 · 구조와 기술' },
-  { id: 'features', label: '03 · 핵심 기능' },
-  { id: 'cases', label: '04 · 문제 해결' },
-  ...(p.aiUsage ? [{ id: 'ai', label: '05 · AI 활용' }] : []),
-  ...(hasLinks ? [{ id: 'links', label: `${linksNo} · 기록과 근거` }] : []),
+  { id: 'overview', label: '01 · 개요' },
+  { id: 'work', label: '02 · 내가 한 일' },
+  { id: 'cases', label: '03 · 트러블슈팅' },
+  { id: 'results', label: '04 · 성과' },
+  { id: 'retro', label: '05 · 회고' },
 ];
 ---
 
@@ -80,34 +75,6 @@ const deckItems = [
     variant={variant}
     records={records}
   />
-
-  {
-    hasLinks && (
-      <section class="slide" id="links">
-        <div class="wrap">
-          <header class="slide-head">
-            <p class="eyebrow">{code} · {linksNo} 기록과 근거</p>
-            <h3 data-focus>기록과 근거</h3>
-          </header>
-
-          <ul class="links" data-unfold style="--i: 0">
-            {records.map((r) => (
-              <li>
-                <a href={url('/projects/' + p.slug + '/' + r.doc + '/')}>{r.title}</a>
-                <span class="badge">이 사이트</span>
-              </li>
-            ))}
-            {p.links.map((l) => (
-              <li>
-                <a href={l.href} rel="noopener" target="_blank">{l.label}</a>
-                <span class="badge">{l.access === 'public' ? '공개' : 'SSAFY 로그인 필요'}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    )
-  }
 
   <div class="wrap">
     <div style="padding-block: 16px 24px;">
@@ -194,7 +161,7 @@ const deckItems = [
 
   function syncActiveByScroll() {
     const marker = window.scrollY + window.innerHeight * 0.32;
-    let current = observedIds[0] || 'summary';
+    let current = observedIds[0] || 'overview';
     for (const sec of sections) {
       if (sec.offsetTop <= marker) {
         current = sec.id;

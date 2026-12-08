@@ -7,7 +7,7 @@ import type { BarsChart, DumbbellChart, SegmentsChart } from '../types';
 export const tpoChart: DumbbellChart = {
   kind: 'dumbbell',
   title: '상황(TPO) 쿼리별 적합률, 상품 데이터 확장 전후',
-  note: '24개 상황 쿼리마다 추천 10건씩 팀원이 FIT / UNFIT으로 판정했으며, 20개 상황이 오르고 4개는 소폭 내려갔습니다(가로축 0.4부터 시작).',
+  note: '24개 상황 쿼리마다 추천 10건씩 팀원이 FIT / UNFIT으로 판정. 20개 상황 상승, 4개 소폭 하락 (가로축 0.4부터 시작)',
   beforeLabel: '이전 (1,991건, 6명)',
   afterLabel: '이후 (15,192건, 7명)',
   min: 0.4,
@@ -47,7 +47,7 @@ export const tpoChart: DumbbellChart = {
 export const modelEvalChart: BarsChart = {
   kind: 'bars',
   title: '가상 피팅 이미지 모델 블라인드 평가 (종합점수)',
-  note: '같은 아바타·의상 입력으로 생성한 결과를 모델명을 가린 채 비교했습니다. 2차에는 동적 핏, 상·하의 조합, 착용컷 인물 오염 조건을 더했으며 팀원 7명이 참여한 내부 평가입니다.',
+  note: '같은 아바타·의상 입력으로 생성한 결과를 모델명을 가린 채 비교. 2차에는 동적 핏, 상·하의 조합, 착용컷 인물 오염 조건 추가 (팀원 7명 내부 평가)',
   max: 100,
   unit: '점',
   panels: [
@@ -83,11 +83,36 @@ export const modelEvalChart: BarsChart = {
 export const vlmVotesChart: SegmentsChart = {
   kind: 'segments',
   title: 'VLM 재정렬 ON / OFF 블라인드 선호',
-  note: '6명 × 12개 쿼리 = 72표입니다. 무승부를 뺀 ON 선호율은 35 / 54 = 64.8%입니다.',
+  note: '6명 × 12개 쿼리 = 72표. 무승부를 뺀 ON 선호율 35 / 54 = 64.8%',
   unit: '표',
   parts: [
     { label: 'VLM ON 선호', value: 35, tone: 'a' },
     { label: '무승부', value: 18, tone: 'neutral' },
     { label: 'VLM OFF 선호', value: 19, tone: 'b' },
   ],
+};
+
+/**
+ * 상세 페이지 03 트러블슈팅용 축약판.
+ * 전체, 이전 값이 가장 낮던 6개, 내려간 4개만 남긴다. 나머지 14개는 모두 오른 상황이다.
+ */
+const tpoFocusLabels = [
+  '전체 (macro)',
+  '인턴 첫 출근 · 여 상의',
+  '겨울 데이트 · 남 상의',
+  '면접 · 남 상의',
+  '결혼식 하객 · 여 하의',
+  '스타트업 면접 · 여 상의',
+  '명절 가족 모임 · 여 상의',
+  '저녁 데이트 · 여 상의',
+  '장마철 출퇴근 · 남 상의',
+  'MT · 남 상의',
+  '팀 발표 · 남 하의',
+];
+
+export const tpoChartFocus: DumbbellChart = {
+  ...tpoChart,
+  title: '상황(TPO) 쿼리별 적합률: 가장 낮던 6개와 내려간 4개',
+  note: '24개 상황 × 추천 10건을 팀원이 FIT / UNFIT으로 판정. 20개 상승, 4개 소폭 하락. 표시하지 않은 14개는 모두 상승 (가로축 0.4부터 시작)',
+  rows: tpoFocusLabels.map((label) => tpoChart.rows.find((r) => r.label === label)!),
 };

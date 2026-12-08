@@ -3,6 +3,8 @@ export interface Metric {
   value: string;
   label: string;
   basis?: string;
+  /** 이 수치를 어떻게·왜 만들었는지 한 줄 (성과 구역) */
+  how?: string;
 }
 
 /** 두 값의 비교. 기본 이름표는 '전'과 '후'다. */
@@ -15,12 +17,33 @@ export interface Compare {
   basis?: string;
 }
 
+/** 산출물·근거 링크. href가 없으면 이름표만 보인다 */
+export interface Output {
+  label: string;
+  href?: string;
+}
+
 export interface Build {
   title: string;
+  /** 한 일 한 줄 */
   what: string;
+  /** 왜 이렇게 했는지 (기술 선택 이유 포함) */
   why: string;
-  tech: string[];
+  /** 어떻게 했는지 2~3줄 */
+  how?: string[];
+  /** 산출물 (화면·도식·PR·규격 파일) */
+  outputs?: Output[];
+  /** 카드 위쪽 그림. 누르면 원본이 새 탭으로 열린다 */
   figure?: Figure;
+  /** 그림이 없을 때 그림 자리에 넣는 묶음 도식. badge가 없으면 items 개수를 보여 준다 */
+  groups?: { label: string; badge?: string; items: string[] }[];
+}
+
+/** 검토한 대안 하나. picked가 채택안이다 */
+export interface CaseOption {
+  name: string;
+  verdict: string;
+  picked?: boolean;
 }
 
 export interface Case {
@@ -29,10 +52,50 @@ export interface Case {
   cause: string;
   /** '원인' 대신 쓸 이름표 (예: '검토한 가설') */
   causeLabel?: string;
+  /** 검토한 대안과 버린 이유 */
+  options?: CaseOption[];
   action: string;
   result: string;
   compare?: Compare;
   chart?: Chart;
+  /** 이슈·PR 링크 */
+  refs?: Output[];
+}
+
+/** 01 개요 */
+export interface Overview {
+  background: string;
+  goal: string;
+  /** 서비스 주요 기능 3~5개 */
+  features: string[];
+}
+
+/** 구조 안에서 누가 맡았는지 (02 내가 한 일 맨 위 한 줄 도식) */
+export interface ScopeItem {
+  name: string;
+  detail: string;
+  owner: 'mine' | 'shared' | 'team' | 'external';
+}
+
+/** AI 활용 3칸 */
+export interface AiSplit {
+  delegated: string[];
+  decided: string[];
+  verified: string[];
+}
+
+/** 05 회고 3칸 */
+export interface Retro {
+  learned: string[];
+  lacking: string[];
+  next: string[];
+}
+
+/** 대외 성과 (공개·수상·발표) */
+export interface Achievement {
+  label: string;
+  text: string;
+  href?: string;
 }
 
 export interface Figure {
@@ -56,67 +119,47 @@ export interface Project {
   featured: boolean;
   title: string;
   tagline: string;
+  /** 검색·공유용 설명 (meta description). 화면에는 나오지 않는다 */
   summary: string;
   period: string;
   course: string;
   award?: string;
   team?: string;
   role: string;
-  scope: string[];
-  /** 팀원 작업과의 경계 */
-  boundary?: string;
+  /** 홈 카드에 나오는 기술 이름 */
   stack: string[];
-  /** 홈 카드에 나오는 대표 수치 3개 */
+  /** 홈 카드에 나오는 대표 수치. 앞의 2개만 보인다 */
   headline: Metric[];
-  problem: string[];
-  question?: string;
-  architecture?: {
-    figure?: Figure;
-    diagram?: string;
-    note?: string;
-  };
-  builds: Build[];
-  cases: Case[];
-  results: Metric[];
-  figures?: Figure[];
-  /** 결과 구역에 넣는 차트 */
-  charts?: Chart[];
-  limits: string[];
-  retro?: string[];
+
+  /** 01 개요 */
+  overview: Overview;
+  /** 대표 이미지. 없으면 architecture.figure를 쓴다 */
   hero?: Figure;
   /** 홈 카드용 경량 정적 썸네일 (미지정 시 hero 사용) */
   thumb?: Figure;
+  /** 구조도를 대표 이미지로 쓸 때 */
+  architecture?: { figure: Figure };
+
+  /** 02 내가 한 일 */
+  scopeMap?: ScopeItem[];
+  builds: Build[];
+  aiSplit?: AiSplit;
+
+  /** 03 트러블슈팅 */
+  cases: Case[];
+
+  /** 04 성과 */
+  results: Metric[];
+  charts?: Chart[];
+  figures?: Figure[];
+  achievements?: Achievement[];
+
+  /** 05 회고 */
+  retro?: Retro;
   links: ProjectLink[];
+
   /** 아직 없는 자료. 개발 서버에서만 보인다 */
   todo: string[];
-  /** PPTX 슬라이드 흐름용 요약/기술선택이유/AI활용 */
-  slideSummary?: SlideSummary;
-  techReasons?: TechReason[];
-  aiUsage?: AiUsage;
-}
-
-export interface TechReason {
-  name: string;
-  reason: string;
-}
-
-export interface SummaryPoint {
-  lead: string;
-  text: string;
-}
-
-export interface SlideSummary {
-  features: SummaryPoint[];
-  troubleshooting: SummaryPoint[];
-  outcome: SummaryPoint[];
-  aiNote?: SummaryPoint[];
-}
-
-export interface AiUsage {
-  where: string;
-  fixed: string;
-  verified: string;
-  impact: string;
 }
 
 export type ProjectSlug = 'onmaum' | 'gordi' | 'devlink';
@@ -188,5 +231,6 @@ export interface SkillLevel {
   name: string;
   level: 1 | 2 | 3 | 4 | 5;
   max?: number;
-  note?: string;
+  /** 지금 할 수 있는 일. 경험 서술이 아니라 "~ 가능"으로 끝낸다 */
+  points?: string[];
 }

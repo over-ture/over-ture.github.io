@@ -4,7 +4,7 @@ import type { DumbbellChart, MetersChart } from '../types';
 export const recommendChart: DumbbellChart = {
   kind: 'dumbbell',
   title: '담당 에이전트 추천, 결정 모델 도입 전후',
-  note: '직접 만든 평가셋에 타사 모델 독립 판정을 거쳐 채점한 값이며, 실제 팀 운영 로그로는 아직 측정하지 않았습니다.',
+  note: '직접 만든 평가셋, 타사 모델 독립 판정을 거쳐 채점. 실제 팀 운영 로그는 미측정',
   beforeLabel: '도입 전 (토큰 일치)',
   afterLabel: '도입 후 (결정 모델 보강)',
   min: 0,
@@ -22,7 +22,7 @@ export const recommendChart: DumbbellChart = {
 export const timeChart: MetersChart = {
   kind: 'meters',
   title: '대기·실행 시간, 개선 전후',
-  note: '막대는 이전 값을 100%로 두었을 때 이후 값의 비율이며, 범위로 기록된 값은 중간값 기준으로 계산했습니다.',
+  note: '막대 = 이전 값을 100%로 둔 이후 값의 비율. 범위 값은 중간값 기준',
   beforeLabel: '이전',
   afterLabel: '이후',
   rows: [

@@ -3,70 +3,70 @@ import type { SkillLevel } from '../data/types';
 
 interface Props {
   items: SkillLevel[];
-  showNotes?: boolean;
+  /** 표 아래에 붙는 그 밖의 사용 기술 */
+  etc?: { group: string; items: string[] }[];
 }
 
-const { items, showNotes = true } = Astro.props;
-const hasNotes = showNotes && items.some((item) => Boolean(item.note));
+const { items, etc = [] } = Astro.props;
 ---
 
-{
-  hasNotes ? (
-    <div class="skill-table" role="region" aria-label="기술 스택 숙련도">
-      <div class="skill-thead" aria-hidden="true">
-        <span>기술</span>
-        <span>수준</span>
-        <span>어느 수준까지 써봤나요?</span>
-      </div>
-      <ul class="skill-rows">
-        {
-          items.map((item, idx) => {
-            const max = item.max ?? 5;
-            return (
-              <li class="skill-row" data-unfold style={`--i: ${Math.min(idx, 5)}`}>
-                <div class="skill-name-col">
-                  {item.category && <span class="skill-cat">{item.category}</span>}
-                  <span class="skill-name">{item.name}</span>
-                </div>
-                <span class="skill-rating">
-                  <span class="skill-dots" aria-hidden="true">
-                    {Array.from({ length: max }, (_, i) => (
-                      <span class:list={['skill-dot', { filled: i < item.level }]} />
-                    ))}
-                  </span>
-                  <span class="skill-score">
-                    {item.level}<span class="skill-max">/{max}</span>
-                  </span>
-                </span>
-                {item.note && <p class="skill-note">{item.note}</p>}
-              </li>
-            );
-          })
-        }
-      </ul>
-    </div>
-  ) : (
-    <ul class="skill-levels">
-      {
-        items.map((item) => {
-          const max = item.max ?? 5;
-          return (
-            <li class="skill-item">
+<div class="skill-table" role="region" aria-label="기술 스택 역량">
+  <div class="skill-thead" aria-hidden="true">
+    <span>기술</span>
+    <span>수준</span>
+    <span>무엇을 할 수 있나요?</span>
+  </div>
+  <ul class="skill-rows">
+    {
+      items.map((item, idx) => {
+        const max = item.max ?? 5;
+        return (
+          <li class="skill-row" data-unfold style={`--i: ${Math.min(idx, 5)}`}>
+            <div class="skill-name-col">
+              {item.category && <span class="skill-cat">{item.category}</span>}
               <span class="skill-name">{item.name}</span>
-              <span class="skill-rating">
-                <span class="skill-dots" aria-hidden="true">
-                  {Array.from({ length: max }, (_, i) => (
-                    <span class:list={['skill-dot', { filled: i < item.level }]} />
-                  ))}
-                </span>
-                <span class="skill-score">
-                  {item.level}<span class="skill-max">/{max}</span>
-                </span>
+            </div>
+            <span class="skill-rating">
+              <span class="skill-dots" aria-hidden="true">
+                {Array.from({ length: max }, (_, i) => (
+                  <span class:list={['skill-dot', { filled: i < item.level }]} />
+                ))}
               </span>
-            </li>
-          );
-        })
-      }
-    </ul>
+              <span class="skill-score">
+                {item.level}<span class="skill-max">/{max}</span>
+              </span>
+            </span>
+            {item.points && item.points.length > 0 && (
+              <ul class="skill-points">
+                {item.points.map((t) => <li>{t}</li>)}
+              </ul>
+            )}
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+{
+  etc.length > 0 && (
+    <div class="skill-etc" data-unfold>
+      <div class="skill-etc-head">
+        <strong>etc</strong>
+        <span>프로젝트에서 사용했고, 문서를 보며 기존 코드를 수정 가능</span>
+      </div>
+      <dl class="skill-etc-groups">
+        {etc.map((g) => (
+          <div>
+            <dt>{g.group}</dt>
+            <dd>
+              <ul class="tags">
+                {g.items.map((t) => <li>{t}</li>)}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   )
 }
